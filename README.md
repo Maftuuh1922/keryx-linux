@@ -28,9 +28,9 @@ maupun yang baru pindah dari Windows.
 
 *Sesi live dari prototipe 0.2 sebelum migrasi desktop Rust. Ini bukan screenshot niri.*
 
-![Pusat Pengaturan Rust Keryx](docs/screenshots/control-center-rust.png)
+![Pusat Kendali Rust dan terminal Alacritty dengan btop](docs/screenshots/control-center-terminal.jpg)
 
-*Aplikasi Pusat Pengaturan Rust berjalan di layar virtual. Belum diuji sebagai bagian ISO.*
+*Pusat Kendali dan terminal Alacritty menjalankan btop di layar uji. Ini pratinjau aplikasi, bukan hasil boot ISO niri atau tolok ukur RAM.*
 
 ## Lanjutkan pembangunan
 
