@@ -1,0 +1,9 @@
+/target/
+**/target/
+**/__pycache__/
+**/*.log
+*.qcow2
+*.iso
+*.sfs
+.env
+auth.json
