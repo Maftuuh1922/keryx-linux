@@ -121,6 +121,8 @@ NETWORK
     printf '%s\n' 'Keryx Linux' 'Arch Linux foundation · live session' >"$etc/issue"
     ln -sfn -- /usr/lib/systemd/system/graphical.target "$systems/default.target"
     ln -sfn -- /usr/lib/systemd/system/greetd.service "$systems/display-manager.service"
+    ln -sfn -- /usr/lib/systemd/system/bluetooth.service "$systems/multi-user.target.wants/bluetooth.service"
+    ln -sfn -- /usr/lib/systemd/system/power-profiles-daemon.service "$systems/multi-user.target.wants/power-profiles-daemon.service"
     ln -sfn -- /usr/lib/systemd/system/NetworkManager.service "$systems/multi-user.target.wants/NetworkManager.service"
     # Locales must exist before greetd instead of depending on on-demand generation by UI.
     mkdir -p -- "$etc/pacman.d/hooks"

@@ -1,0 +1,27 @@
+window.keryx, .keryx viewport {background:#171819;color:#f7f2e8;font:14px "Noto Sans";}
+.keryx label {color:#f4eee5;}
+.keryx .title {font-size:23px;font-weight:bold;}
+.keryx .cpu,.keryx .ram {padding:10px 14px;border-radius:18px;background:#30291f;}
+.keryx .ram {background:#1d3032;}
+.keryx .cpu label {color:#ffd18b;}
+.keryx .ram label {color:#9bdfd8;}
+.keryx .value {font-weight:bold;font-size:17px;}
+.keryx .spark {font:17px monospace;}
+.keryx button,.keryx entry {background:#303234;color:#fff5df;border-radius:12px;box-shadow:none;text-shadow:none;border:0;padding:5px 11px;min-height:22px;}
+.keryx button.process {font:14px "DejaVu Sans Mono";background:#232526;min-height:21px;}
+.keryx button:hover {background:#414448;}
+.keryx button.picked {background:#514028;box-shadow:inset 3px 0 #ffc175;}
+.keryx .count {color:#f1c584;font-weight:bold;}
+.keryx .small {color:#c2bbb0;}
+.keryx .end {background:#873c39;}
+.keryx button:disabled {opacity:0.5;}
+.keryx .colhead {padding:0 11px;} .keryx .colhead label {color:#b6b5ad;font-size:13px;font-weight:bold;} .keryx button.process {font:14px "Noto Sans";} .keryx entry {caret-color:#ffd18b;}
+.keryx .rail {background:#111314;padding:16px 10px;}
+.keryx .brand {font: bold 19px monospace; color:#f6c17b;margin:6px 0 14px;}
+.keryx .navitem {background:transparent;padding:8px 12px;min-width:146px;min-height:24px;}
+.keryx .navitem image {margin-right:0;}
+.keryx .navitem:hover {background:#2d2a26;}
+.keryx .navitem.picked {background:#463626;box-shadow:inset 3px 0 #f7c480;}
+.keryx .meter {font:16px "DejaVu Sans Mono";}
+.keryx .info {font:14px "DejaVu Sans Mono";padding:16px;}
+.keryx .temple {font:12px "DejaVu Sans Mono";color:#c79962;margin:6px 0 0 18px;}

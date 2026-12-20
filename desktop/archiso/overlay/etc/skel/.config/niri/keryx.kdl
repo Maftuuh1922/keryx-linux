@@ -1,0 +1,2 @@
+// Keryx managed
+window-rule { geometry-corner-radius 22; clip-to-geometry true; }

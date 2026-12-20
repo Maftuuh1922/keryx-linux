@@ -1,0 +1,12 @@
+window.keryx.launcher {border-radius:20px;background:#191817;border:2px solid #d8b57d;color:#f3e9d8;}
+.launcher entry {background:#2a2724;color:#f8dfac;border:none;box-shadow:none;padding:7px 10px;}
+.launcher button {background:transparent;border:none;padding:6px 10px;min-height:27px;border-radius:7px;box-shadow:none;}
+.launcher button label {font:15px monospace;color:#efd19e;}
+.launcher button image {color:#e5ba79;}
+.launcher button.tile {padding:9px 4px;min-width:96px;}
+.launcher button.tile label {font:13px sans;color:#f1e7d8;}
+.launcher button:focus,.launcher button:hover {background:#41382e;}
+.launcher label.hint {color:#a8c9c2;font:12px monospace;}
+.launcher viewport,.launcher flowbox {background:transparent;}
+.launcher entry placeholder {color:#bea987;}
+.launcher flowboxchild {padding:2px;}

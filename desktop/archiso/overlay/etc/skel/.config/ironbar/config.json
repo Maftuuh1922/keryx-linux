@@ -1,14 +1,51 @@
 {
-  "position": "top", "height": 36, "margin": {"top": 7, "left": 10, "right": 10, "bottom": 0},
-  "start": [{"type":"custom","bar":[
-    {"type":"button","name":"keryx-brand","label":"K E R Y X","on_click":"!keryx-shell --menu","tooltip":"Menu aplikasi · Super + Space"},
-    {"type":"button","label":"▤","on_click":"!niri msg action toggle-overview","tooltip":"Ikhtisar jendela · Super + O"}
-  ]}],
-  "center": [{"type":"clock","format":"%a %d %b  ·  %H:%M"}],
-  "end":[{"type":"custom","bar":[
-    {"type":"button","name":"system","tooltip":"Monitor CPU & memori · btop","on_click":"!alacritty -e btop","widgets":[{"type":"image","src":"/usr/share/keryx/icons/cpu.svg","size":20}]},
-    {"type":"button","name":"network","tooltip":"Atur Wi-Fi & Ethernet · NetworkManager","on_click":"!alacritty -e nmtui","widgets":[{"type":"image","src":"/usr/share/keryx/icons/network.svg","size":20}]},
-    {"type":"button","name":"audio","tooltip":"Atur suara · Audio mixer","on_click":"!pavucontrol","widgets":[{"type":"image","src":"/usr/share/keryx/icons/audio.svg","size":20}]},
-    {"type":"button","name":"messages","tooltip":"Notifikasi & pengaturan · Settings","on_click":"!keryx-shell --settings","widgets":[{"type":"image","src":"/usr/share/keryx/icons/messages.svg","size":20}]}
-  ]}]
+  "position": "top",
+  "height": 36,
+  "margin": {
+    "top": 7,
+    "left": 10,
+    "right": 10,
+    "bottom": 0
+  },
+  "start": [
+    {
+      "type": "custom",
+      "bar": [
+        {
+          "type": "button",
+          "name": "launcher",
+          "widgets": [
+            {
+              "type": "image",
+              "src": "/usr/share/keryx/icons/grid.svg",
+              "size": 18
+            }
+          ],
+          "on_click": "!keryx-shell --menu",
+          "tooltip": "Aplikasi · Super + Space"
+        },
+        {
+          "type": "button",
+          "label": "▤",
+          "on_click": "!niri msg action toggle-overview",
+          "tooltip": "Ikhtisar jendela · Super + O"
+        },
+        {
+          "type": "button",
+          "name": "system",
+          "tooltip": "Pengelola Tugas · Ctrl + Shift + Esc",
+          "on_click": "!keryx-shell --tasks",
+          "widgets": [
+            {
+              "type": "image",
+              "src": "/usr/share/keryx/icons/cpu.svg",
+              "size": 18
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "center": [],
+  "end": []
 }

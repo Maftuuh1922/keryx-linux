@@ -1,4 +1,5 @@
 [window]
+decorations = "None"
 title = "Keryx · Terminal"
 dynamic_title = true
 padding = { x = 14, y = 12 }

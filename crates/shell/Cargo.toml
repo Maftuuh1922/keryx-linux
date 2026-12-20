@@ -7,3 +7,4 @@ license = "MIT"
 build = "build.rs"
 
 [dependencies]
+keryx-metrics = { path = "../metrics" }

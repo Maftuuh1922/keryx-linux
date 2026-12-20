@@ -1,0 +1,10 @@
+window.statuswin {background:transparent;color:#ece4da;font:14px "DejaVu Sans";}
+.statuswin .tray,.statuswin .controls {background:@ground;border:1px solid #625644;border-radius:19px;padding:2px 6px;}
+.statuswin button {background:transparent;color:@accent;border:0;box-shadow:none;text-shadow:none;min-height:26px;min-width:20px;border-radius:14px;padding:2px 5px;}
+.statuswin button:hover {background:alpha(@accent,0.18);}
+.statuswin .controls {padding:15px;min-width:284px;}
+.statuswin .controls button {background:alpha(@accent,0.12);padding:4px 10px;font-size:13px;}
+.statuswin .controls button:hover {background:alpha(@accent,0.25);}
+.statuswin .controls button:disabled {opacity:0.45;}
+.statuswin .heading {font-weight:bold;font-size:18px;color:@accent;}
+.statuswin .graph {font-family:"DejaVu Sans Mono","Noto Sans Mono",monospace;font-size:16px;letter-spacing:2px;color:@accent;}

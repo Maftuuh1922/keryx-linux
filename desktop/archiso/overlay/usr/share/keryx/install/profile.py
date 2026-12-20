@@ -25,6 +25,13 @@ PACKAGES = [
     "firefox",
     "firefox-i18n-id",
     "networkmanager",
+    "bluez",
+    "bluez-utils",
+    "blueman",
+    "power-profiles-daemon",
+    "libnm",
+    "nm-connection-editor",
+
     "network-manager-applet",
     "pipewire-audio",
     "pipewire-pulse",
@@ -48,13 +55,16 @@ PACKAGES = [
     "niri",
     "alacritty",
     "ironbar",
+    "playerctl",
+    "curl",
+    "jq",
     "awww",
     "polkit-gnome",
     "xwayland-satellite",
     "btop"
 ]
-THEME_DIRS = ["etc/skel/.config", "usr/share/keryx/wallpapers", "usr/share/keryx/icons"]
-SHELL_HELPERS = ["session", "shell", "metrics", "notify", "wallpaper", "welcome"]
+THEME_DIRS = ["etc/skel/.config", "usr/share/keryx/wallpapers", "usr/share/keryx/icons", "usr/share/keryx/previews"]
+SHELL_HELPERS = ["session", "shell", "metrics", "notify", "wallpaper", "welcome", "fetch"]
 
 
 def _target(installation) -> Path:
@@ -102,7 +112,7 @@ class KeryxProfile(Profile):
             _copy_item(rel, target)
         for helper in SHELL_HELPERS:
             _copy_item(f"usr/local/bin/keryx-{helper}", target)
-        for app in ["welcome", "settings", "terminal"]:
+        for app in ["welcome", "settings", "terminal", "tasks"]:
             _copy_item(f"usr/share/applications/keryx-{app}.desktop", target)
 
         # Installed system uses credentials chosen in Archinstall, never live autologin.
@@ -120,7 +130,7 @@ class KeryxProfile(Profile):
             'NAME="Keryx Linux"\nPRETTY_NAME="Keryx Linux"\nID=keryx\nID_LIKE=arch\n',
             encoding="utf-8",
         )
-        install_session.enable_service(["greetd", "NetworkManager"])
+        install_session.enable_service(["greetd", "NetworkManager", "bluetooth", "power-profiles-daemon"])
         install_session.arch_chroot("/usr/bin/systemctl set-default graphical.target")
 
     def provision(self, install_session, users) -> None:

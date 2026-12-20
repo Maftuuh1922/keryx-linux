@@ -1,0 +1,20 @@
+window.keryx { background:transparent; }
+.island {border-radius:@curve; border:1px solid #584934; padding:2px 8px;color:#f8ecd9;font:14px "DejaVu Sans";}
+.island .head button {background:transparent;border:none;padding:2px 6px;min-height:28px; min-width:14px;box-shadow:none;text-shadow:none;border-radius:14px;font-weight:bold;}
+.island .head label {color:#fff1da;}
+.island .head button:hover {background:#42382b;}
+.island .head .song {color:#efbf7a;}
+.island .rail {background:rgba(116,99,78,0.19);padding:5px;border-radius:@curve;}
+.island .rail-icon {padding:6px;min-width:34px;min-height:32px;background-color:transparent;}
+.island .rail-icon:disabled {background:#efbf7a;}
+.island .sample {padding:16px 30px; border-radius:@curve;background:rgba(20,19,18,0.77);border:1px solid #bba788;}
+@keyframes breathe {from {box-shadow:0 0 0 2px #ffcf88;} to {box-shadow:0 0 0 7px rgba(255,200,120,0.15);}}
+.pulse,.still {background:transparent;padding:4px;border:1px solid #efbf7a;margin:9px;border-radius:100px;}
+.pulse {animation:breathe 1300ms ease-in-out infinite alternate;}
+.island .actions button,.island .lyrics-choice button {background:#262421;box-shadow:none;border:none;text-shadow:none;border-radius:14px;padding:5px 12px;min-height:22px;}
+.island .actions button label,.island .lyrics-choice button label {color:#e8ddcc;font-size:12px;}
+.island .actions button:hover,.island .lyrics-choice button:hover {background:#463822;}
+.island .lyrics {padding:4px 10px;}
+.island .lyrics .verse {color:#c1b9af;font-size:13px;}
+.island .lyrics .current {color:#ffda99;font-size:18px;font-weight:bold;}
+.island .head image.mini-cover {min-width:24px;min-height:24px;padding:0;margin:0 3px;background:transparent;border:2px solid #efbf7a;border-radius:50%;box-shadow:none;}

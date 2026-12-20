@@ -11,23 +11,51 @@ layout {
     background-color "#12151b"
 }
 hotkey-overlay { skip-at-startup; }
+include "keryx.kdl"
 window-rule {
-    geometry-corner-radius 12
-    clip-to-geometry true
+    match title="^Pengelola Tugas · Keryx$"
+    open-floating true
+    focus-ring { off; }
 }
 spawn-at-startup "ironbar"
+spawn-at-startup "/usr/local/bin/keryx-shell" "--island"
 spawn-at-startup "/usr/local/bin/keryx-wallpaper"
 spawn-at-startup "/usr/local/bin/keryx-notify"
-spawn-at-startup "/usr/local/bin/keryx-shell" "--welcome"
 spawn-at-startup "/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1"
 screenshot-path "~/Pictures/Screenshots/Keryx-%Y-%m-%d-%H%M%S.png"
+window-rule {
+    match title="^Keryx · Launcher$"
+    open-floating true
+    focus-ring { off; }
+}
 binds {
+    Mod+Alt+Space hotkey-overlay-title="Menu cepat" { spawn "keryx-shell" "--go"; }
+    Mod+K hotkey-overlay-title="Pintasan" { spawn "keryx-shell" "--keys"; }
+    Mod+Shift+B { spawn "firefox"; }
+    Mod+Shift+A { spawn "keryx-shell" "--appearance"; }
+    Mod+Shift+T { spawn "alacritty" "-e" "keryx-fetch" "--watch"; }
+    Mod+Shift+Return { spawn "alacritty"; }
+    Mod+H { focus-column-left; }
+    Mod+L { focus-column-right; }
+    Mod+1 { focus-workspace 1; }
+    Mod+2 { focus-workspace 2; }
+    Mod+3 { focus-workspace 3; }
+    Mod+4 { focus-workspace 4; }
+    Mod+5 { focus-workspace 5; }
     Mod+F1 hotkey-overlay-title="Panduan tombol / Keyboard guide" { show-hotkey-overlay; }
     Mod+Return hotkey-overlay-title="Terminal" { spawn "alacritty"; }
     Mod+Space hotkey-overlay-title="Menu aplikasi / Applications" { spawn "keryx-shell" "--menu"; }
+    Mod+Shift+I { spawn "keryx-shell" "--preferences"; }
+    Mod+I hotkey-overlay-title="Pengaturan / Settings" { spawn "keryx-shell" "--settings"; }
+    Mod+Shift+N { spawn "keryx-shell" "--history"; }
     Mod+Comma hotkey-overlay-title="Pengaturan / Settings" { spawn "keryx-shell" "--settings"; }
     Mod+E hotkey-overlay-title="Berkas / Files" { spawn "thunar"; }
+    Mod+Shift+W { spawn "keryx-shell" "--wifi"; }
+    Mod+Shift+V { spawn "keryx-shell" "--volume"; }
+    Mod+Shift+P { spawn "keryx-shell" "--battery"; }
+    Mod+Shift+M { spawn "keryx-shell" "--bluetooth"; }
     Mod+N hotkey-overlay-title="Jaringan / Network" { spawn "alacritty" "-e" "nmtui"; }
+    Ctrl+Shift+Escape hotkey-overlay-title="Pengelola Tugas" { spawn "keryx-shell" "--tasks"; }
     Mod+B hotkey-overlay-title="Monitor sistem / System monitor" { spawn "alacritty" "-e" "btop"; }
     Mod+O repeat=false { toggle-overview; }
     Mod+Q repeat=false { close-window; }

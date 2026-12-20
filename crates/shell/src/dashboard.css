@@ -1,0 +1,28 @@
+window.keryx { background-color: @base; color: @ink; font-family: "Noto Sans", sans-serif; font-size: 14px; }
+.keryx label { color: @ink; }
+.keryx .muted { color: @dim; font-size: 13px; }
+.keryx .section { font-weight: bold; font-size: 16px; margin: 3px 4px; }
+.keryx .eyebrow { color: @accent; font-weight:bold; letter-spacing:2px; }
+.keryx .title { font-size: 25px; font-weight: bold; }
+.keryx button { background: @panel; color:@ink; border:none; box-shadow:none; text-shadow:none; border-radius:@radius; min-height:34px; padding:6px 12px; font-weight:600; transition:none; }
+.keryx button:hover {background-color:mix(@panel,@accent,0.16);}
+.keryx button:focus { outline:2px solid @accent; outline-offset:-3px; }
+.keryx button:disabled, .keryx button.selected { background-color:@accent; opacity:1; }
+.keryx button:disabled label {color:#251c13;}
+.keryx .nav {background:@panel; border-radius:@radius; padding:4px;}
+.keryx .nav button {min-height:28px; padding:4px 15px;}
+.keryx .nav button:not(:disabled):not(:hover) {background:transparent;}
+.keryx .scene {background:linear-gradient(to right, rgba(9,7,5,0.48),transparent),url("@root/@art.jpg") center center / cover no-repeat #211e1a; border-radius:@radius; }
+.keryx .time {font-size:58px; font-weight:800; letter-spacing:-3px; color:#fff3df;}
+.keryx .day {font-weight:600; color:#fff3df;}
+.keryx .scene .eyebrow {font-size:12px; margin-bottom:16px;}
+.keryx .quick button {min-height:66px; padding:8px 10px;}
+.keryx .quick button image {margin-bottom:5px;}
+.keryx .gallery button {background-position:center; background-size:cover; min-height:84px; border:3px solid @base; padding:0;}
+.keryx .gallery button label {color:#fff3e4; background:rgba(12,11,10,0.85); border-radius:@small; padding:3px 10px; font-size:12px; margin:50px 0 8px 9px;}
+.keryx .gallery .akropolis {background-image:url("@root/akropolis.jpg");}
+.keryx .gallery .talaria {background-image:url("@root/talaria.jpg");}
+.keryx .gallery .nox {background-image:url("@root/nox.jpg");}
+.keryx .gallery button.selected, .keryx .gallery button:hover {border-color:@accent;}
+.keryx .gallery button.selected label {background:@accent;color:#21190f;}
+.keryx .group {background:@panel; border-radius:@radius; padding:14px;}

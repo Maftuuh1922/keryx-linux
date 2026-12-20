@@ -83,3 +83,12 @@ awww
 polkit-gnome
 xwayland-satellite
 btop
+playerctl
+curl
+jq
+bluez
+bluez-utils
+blueman
+power-profiles-daemon
+libnm
+nm-connection-editor

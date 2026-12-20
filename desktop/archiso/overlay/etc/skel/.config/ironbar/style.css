@@ -1,6 +1,7 @@
 .background {background:transparent;}
-#bar {border-radius:18px; background:#161b22; color:#f8ecda; border:1px solid #514b41; padding:2px 8px; font-family:"DejaVu Sans",sans-serif; font-size:13px;}
+#bar {background:transparent;}
+#start {border-radius:18px; background:#181613; color:#f8ecda; border:1px solid #514b41; padding:2px 8px; font-family:"DejaVu Sans",sans-serif; font-size:13px;}
 #bar button {background:transparent; color:#f8ecda; border:0; box-shadow:none; border-radius:13px; margin:1px 2px; padding:3px 8px; min-height:22px;}
 #bar button:hover,#bar button:focus {background:#383d42; color:#ffe5ae;}
-#keryx-brand {font-weight:bold; color:#f5cc81;}
+#end {background:transparent;border:none;padding:0;}
 .popup {background:#1e242c; color:#f8ecda; border:1px solid #514b41; border-radius:14px; padding:8px;}

@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Pengelola Tugas Keryx
+Exec=keryx-shell --tasks
+Icon=utilities-system-monitor
+Categories=System;Monitor;
+Keywords=task;manager;proses;CPU;RAM;

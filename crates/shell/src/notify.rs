@@ -107,3 +107,7 @@ pub fn history() -> Result<Vec<String>, ()> {
         })
         .collect())
 }
+
+pub fn clear_history() -> Result<(), ()> {
+    call("ClearHistory", None, "()").map(|_| ())
+}

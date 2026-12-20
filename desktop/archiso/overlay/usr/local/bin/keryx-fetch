@@ -1,0 +1,24 @@
+#!/bin/bash
+# Never erase the interactive shell or its scrollback.
+render() {
+    local rows cols
+    read -r rows cols < <(stty size </dev/tty) || return
+    if ((rows < 22)); then
+        printf '%.*s\n' "$((cols-1))" 'KERYX  /  Perbesar terminal untuk detail'
+    else
+        COLUMNS=$cols keryx-metrics --fetch
+    fi
+}
+if [[ $1 == --watch && -t 0 && -t 1 ]]; then
+    trap 'tput cnorm; tput rmcup' EXIT
+    trap 'exit' INT TERM HUP
+    trap 'dirty=1' WINCH
+    tput smcup; tput civis
+    dirty=1
+    while :; do
+        if ((dirty)); then dirty=0; tput clear; render; printf '  q  ·  keluar'; fi
+        if read -rsn1 -t .25 key; then [[ $key == q || $key == $'\e' ]] && break; fi
+    done
+    exit 0
+fi
+if [[ -t 1 ]]; then render; else exec keryx-metrics --fetch; fi
