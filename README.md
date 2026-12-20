@@ -38,6 +38,34 @@ Ikuti [brief handoff](docs/HANDOFF.md) untuk kebutuhan produk, langkah build,
 batas keamanan, dan daftar pemeriksaan. Source ada di crates/ serta
 desktop/archiso/.
 
+## Membangun dan memasang
+
+Keryx dibangun dari sumber dan berlisensi MIT, jadi siapa pun dapat
+memakai, memodifikasi, dan memasang ulang. Belum ada ISO siap-cetak di
+repo ini (lihat [Status](#status)); ISO yang sudah diaudit dan diuji boot
+akan diterbitkan sebagai [Rilis](../../releases), bukan commit besar di
+riwayat Git.
+
+**Prasyarat (mesin build):** Arch Linux x86-64, Rust/Cargo, C linker,
+pkg-config, dan GTK3 untuk lapisan desktop. Membuat ISO memerlukan
+`archiso` resmi dan sangat disarankan dilakukan di VM kosong — jangan
+menulis ke disk yang berisi data penting.
+
+**Desktop saja (pengembangan / pengujian):**
+
+    cargo build --release --manifest-path crates/shell/Cargo.toml
+    cargo test --manifest-path crates/shell/Cargo.toml
+
+**ISO Arch (di dalam VM, bukan di host berisi data):**
+
+    ./scripts/prepare-build.sh ./out/archiso-source
+    ./out/archiso-source/build.sh --check   # verifikasi tanpa menulis apa pun
+    sudo ./out/archiso-source/build.sh      # hanya di VM; menghasilkan file ISO
+
+Periksa [docs/VALIDATION.md](docs/VALIDATION.md) untuk apa yang benar-benar
+sudah diuji, dan [docs/HANDOFF.md](docs/HANDOFF.md) untuk batas keamanan
+serta daftar pemeriksaan sebelum memasang ke perangkat nyata.
+
 ## Status
 
 Desktop Rust sedang dikembangkan. **Belum ada ISO Rust yang diterbitkan di
