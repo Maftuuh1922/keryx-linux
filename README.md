@@ -1,78 +1,60 @@
-# Keryx Linux
+<p align="center">
+  <h1>Keryx Linux</h1>
+  <p><b>Desktop Arch yang ringan, tenang, dan mudah dipelajari.</b></p>
+  <p>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-informational" alt="MIT"></a>
+    <a href="https://github.com/Maftuuh1922/keryx-linux/releases/latest"><img src="https://img.shields.io/github/v/release/Maftuuh1922/keryx-linux?label=rilis" alt="Rilis"></a>
+    <img src="https://img.shields.io/badge/Arch%20Linux-x86--64-1793d1" alt="Arch x86-64">
+    <img src="https://img.shields.io/badge/Wayland-niri-2b2b2b" alt="niri">
+    <img src="https://img.shields.io/badge/desktop-Rust%20%2B%20GTK3-b74c16" alt="Rust + GTK3">
+  </p>
+</p>
 
-**Desktop Arch yang ringan, tenang, dan mudah dipelajari.**
+**Keryx adalah distro independen berbasis Arch dengan lapisan desktop Rust-first.**
+Kernel dan paket inti tetap Arch Linux; niri menyusun jendela; kontrol desktop
+(status, notifikasi, pengaturan, monitor) ditulis dalam Rust dan terasa akrab
+bagi pengguna Linux maupun pendatang dari Windows.
 
-Keryx Linux adalah proyek independen dengan desktop **Rust-first**. Dasar
-sistem tetap Arch Linux. Keryx memakai niri untuk susunan jendela dan
-membangun kontrol desktop yang terasa akrab, baik untuk pengguna Linux lama
-maupun yang baru pindah dari Windows.
+## Fitur
 
-[Mulai melanjutkan](docs/HANDOFF.md) · [Arsitektur](docs/ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md) · [Validasi](docs/VALIDATION.md)
+- **Bilah status & Pusat Kendali** — Wi-Fi, Bluetooth, volume, baterai (kesehatan,
+  Wh, riwayat ASCII), dan Ethernet dalam kapsul rapi; klik membuka kontrol yang benar.
+- **Dynamic Island** — notifikasi, media MPRIS, lirik sinkron, sampul bulat; gaya
+  visualnya menyebar ke seluruh jendela Keryx.
+- **Task Manager** — hibrida Windows × btop: 10 halaman, meter ASCII, CPU per-core,
+  startup, layanan, aplikasi default, dan tabel proses dari `/proc`.
+- **App Drawer**, **Pusat Pengaturan** lengkap, dan **terminal dashboard** responsif.
+- **Identitas sendiri** — wordmark KERYX, wallpaper Akropolis/Talaria/Nox, aksen
+  mengikuti wallpaper, mode tampilan Solid sampai Liquid Glass.
 
-## Prinsip desain
+![Pusat Kendali Keryx](docs/screenshots/control-center-rust.png)
 
-- **Fitur penting mudah ditemukan.** Pencarian aplikasi, pengaturan tampilan
-  dan ikon, Wi-Fi, volume, notifikasi, dan monitor sistem tersedia tanpa perlu
-  menghafal perintah.
-- **Efek bukan beban wajib.** Animasi bisa dipangkas, wallpaper tidak bergerak
-  secara default, dan tidak ada model AI yang otomatis berjalan di latar.
-- **Perangkat tetap di tangan pengguna.** Pemasang menunjukkan peringatan
-  serta tujuan sebelum menulis. Fitur asisten bersifat opsional dan tidak
-  mengambil alih disk, akun, atau izin.
-- **Identitas sendiri.** Wordmark KERYX, wallpaper Akropolis dan Talaria,
-  aksen yang mengikuti wallpaper, serta ikon status yang konsisten.
+*Pusat Kendali Rust — pratinjau aplikasi, bukan hasil boot ISO.*
 
-## Pratinjau visual
+## Bangun & pasang
 
-![Pratinjau tampilan Keryx dengan Akropolis dan panel kapsul](docs/screenshots/preview-02-live.jpg)
+Berlisensi MIT — siapa pun dapat memakai dan memodifikasinya. **ISO siap-cetak
+belum diterbitkan**; bangun dari sumber (sangat disarankan di VM kosong):
 
-*Sesi live dari prototipe 0.2 sebelum migrasi desktop Rust. Ini bukan screenshot niri.*
+```sh
+cargo build --release --manifest-path crates/shell/Cargo.toml   # desktop saja
+./scripts/prepare-build.sh ./out/archiso-source                 # sumber ISO
+./out/archiso-source/build.sh --check                           # verifikasi
+sudo ./out/archiso-source/build.sh                              # ISO (hanya di VM)
+```
 
-![Pusat Kendali Rust dan terminal Alacritty dengan btop](docs/screenshots/control-center-terminal.jpg)
-
-*Pusat Kendali dan terminal Alacritty menjalankan btop di layar uji. Ini pratinjau aplikasi, bukan hasil boot ISO niri atau tolok ukur RAM.*
-
-## Lanjutkan pembangunan
-
-Ikuti [brief handoff](docs/HANDOFF.md) untuk kebutuhan produk, langkah build,
-batas keamanan, dan daftar pemeriksaan. Source ada di crates/ serta
-desktop/archiso/.
-
-## Membangun dan memasang
-
-Keryx dibangun dari sumber dan berlisensi MIT, jadi siapa pun dapat
-memakai, memodifikasi, dan memasang ulang. Belum ada ISO siap-cetak di
-repo ini (lihat [Status](#status)); ISO yang sudah diaudit dan diuji boot
-akan diterbitkan sebagai [Rilis](../../releases), bukan commit besar di
-riwayat Git.
-
-**Prasyarat (mesin build):** Arch Linux x86-64, Rust/Cargo, C linker,
-pkg-config, dan GTK3 untuk lapisan desktop. Membuat ISO memerlukan
-`archiso` resmi dan sangat disarankan dilakukan di VM kosong — jangan
-menulis ke disk yang berisi data penting.
-
-**Desktop saja (pengembangan / pengujian):**
-
-    cargo build --release --manifest-path crates/shell/Cargo.toml
-    cargo test --manifest-path crates/shell/Cargo.toml
-
-**ISO Arch (di dalam VM, bukan di host berisi data):**
-
-    ./scripts/prepare-build.sh ./out/archiso-source
-    ./out/archiso-source/build.sh --check   # verifikasi tanpa menulis apa pun
-    sudo ./out/archiso-source/build.sh      # hanya di VM; menghasilkan file ISO
-
-Periksa [docs/VALIDATION.md](docs/VALIDATION.md) untuk apa yang benar-benar
-sudah diuji, dan [docs/HANDOFF.md](docs/HANDOFF.md) untuk batas keamanan
-serta daftar pemeriksaan sebelum memasang ke perangkat nyata.
+[Rilis](https://github.com/Maftuuh1922/keryx-linux/releases) ·
+[Riwayat perubahan](CHANGELOG.md) ·
+[Arsitektur](docs/ARCHITECTURE.md) ·
+[Roadmap](docs/ROADMAP.md) ·
+[Validasi](docs/VALIDATION.md) ·
+[Handoff](docs/HANDOFF.md)
 
 ## Status
 
-Desktop Rust sedang dikembangkan. **Belum ada ISO Rust yang diterbitkan di
-repo ini.** Komponen yang sudah diuji dan batas pengujiannya tercantum di
-[catatan validasi](docs/VALIDATION.md). Jangan menganggap hasil uji VM
-sebagai jaminan kompatibilitas semua laptop.
-
-Keryx bukan OS yang seluruhnya ditulis dalam Rust: kernel dan paket inti
-tetap berasal dari Arch Linux. Yang diprioritaskan dalam Rust adalah lapisan
-desktop dan komponen baru Keryx.
+Prototype **0.2** — lapisan desktop Rust sedang dikembangkan dan diuji pada sesi
+Wayland terisolasi. **Belum ada ISO yang diterbitkan**; ISO teruji boot akan
+dilepas di [Rilis](https://github.com/Maftuuh1922/keryx-linux/releases) setelah
+verifikasi di VM kosong. Hasil uji VM bukan jaminan kompatibilitas semua laptop,
+dan Keryx bukan OS yang seluruhnya ditulis dalam Rust: kernel serta paket inti
+tetap berasal dari Arch Linux.
