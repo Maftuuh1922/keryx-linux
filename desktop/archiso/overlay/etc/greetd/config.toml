@@ -1,0 +1,8 @@
+[terminal]
+vt = 1
+[initial_session]
+command = "/usr/local/bin/keryx-session"
+user = "keryx"
+[default_session]
+command = "/usr/local/bin/keryx-live-recovery"
+user = "keryx"

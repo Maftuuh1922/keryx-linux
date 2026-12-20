@@ -1,0 +1,17 @@
+#!/bin/sh
+# Local ISO guest only; on a normal installation the greeter always authenticates.
+set -eu
+if [ "$(id -un)" != keryx ] || [ ! -d /run/archiso/bootmnt ]; then
+    printf 'This guest menu is only for Keryx live media.\n' >&2
+    exit 1
+fi
+while :; do
+    printf '\033[2J\033[H\n    K E R Y X    /    LIVE\n\n    1  Buka desktop / Open desktop\n    2  Grafis software / Software graphics\n    3  Catatan sesi / Session log\n\n    Pilih / Choose [1-3]: '
+    IFS= read -r choice || { sleep 2; continue; }
+    case "$choice" in
+        1) /usr/local/bin/keryx-session || : ;;
+        2) LIBGL_ALWAYS_SOFTWARE=1 /usr/local/bin/keryx-session || : ;;
+        3) /usr/bin/journalctl --user -u niri.service -n 18 --no-pager || :
+           printf '\nEnter: '; IFS= read -r line || : ;;
+    esac
+done

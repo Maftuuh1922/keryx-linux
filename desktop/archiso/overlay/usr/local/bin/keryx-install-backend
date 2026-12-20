@@ -1,0 +1,61 @@
+#!/usr/bin/python
+"""Unprivileged inspection for the installer front end. Never modifies disks."""
+import importlib.metadata
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+if sys.argv[1:] != ["--plan"]:
+    sys.exit("Usage: keryx-install-backend --plan")
+def boot_drive_known() -> bool:
+    try:
+        source = subprocess.check_output(
+            ["/usr/bin/findmnt", "--noheadings", "--raw", "--output", "SOURCE", "--mountpoint", "/run/archiso/bootmnt"],
+            text=True, timeout=5, stderr=subprocess.DEVNULL,
+        ).strip().split("[", 1)[0]
+        path = Path(source).resolve()
+        if not path.is_block_device():
+            return False
+        types = subprocess.check_output(
+            ["/usr/bin/lsblk", "--inverse", "--raw", "--noheadings", "--output", "TYPE", str(path)],
+            text=True, timeout=5, stderr=subprocess.DEVNULL,
+        ).splitlines()
+        return any(tag.strip() in {"disk", "rom"} for tag in types)
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
+status = "installer-unavailable"
+version = None
+try:
+    version = importlib.metadata.version("archinstall")
+    if (
+        (version == "4.5" or version.startswith("4.5."))
+        and Path("/usr/share/keryx/install/profile.py").is_file()
+        and os.path.ismount("/run/archiso/bootmnt")
+        and boot_drive_known()
+    ):
+        status = "ready"
+except importlib.metadata.PackageNotFoundError:
+    pass
+
+result = subprocess.run(
+    [
+        "/usr/bin/lsblk", "--json", "--paths", "--bytes",
+        "--output", "NAME,TYPE,SIZE,MODEL,TRAN,RM,RO,MOUNTPOINTS",
+    ],
+    capture_output=True, check=False, text=True, timeout=10,
+    env={"PATH": "/usr/bin", "LC_ALL": "C"},
+)
+disks = []
+if result.returncode == 0:
+    disks = [disk for disk in json.loads(result.stdout).get("blockdevices", []) if disk.get("type") == "disk"]
+print(json.dumps({
+    "disks": disks,
+    "boot_mode": "UEFI" if Path("/sys/firmware/efi").is_dir() else "BIOS",
+    "status": status,
+    "installer_version": version,
+    "write_now": False,
+}, ensure_ascii=False))

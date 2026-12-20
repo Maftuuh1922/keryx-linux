@@ -1,0 +1,19 @@
+#!/bin/sh
+set -eu
+conf=${XDG_CONFIG_HOME:-"$HOME/.config"}/keryx/appearance.conf
+choice=akropolis
+if [ -r "$conf" ]; then
+  while IFS= read -r line; do
+    case "$line" in wallpaper=nox) choice=nox ;; wallpaper=talaria) choice=talaria ;; wallpaper=akropolis) choice=akropolis ;; esac
+  done < "$conf"
+fi
+art=/usr/share/keryx/wallpapers/$choice.png
+[ -r "$art" ] || exit 0
+/usr/bin/awww-daemon & child=$!
+trap 'kill "$child" 2>/dev/null || :' HUP INT TERM EXIT
+i=0
+while ! /usr/bin/awww query >/dev/null 2>&1; do
+  i=$((i+1)); [ "$i" -lt 40 ] || exit 1; sleep .15
+done
+/usr/bin/awww img "$art" --transition-type none
+wait "$child"

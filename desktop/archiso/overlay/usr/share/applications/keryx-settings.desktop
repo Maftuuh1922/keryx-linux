@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Keryx Pengaturan / Settings
+Exec=keryx-shell --settings
+Icon=preferences-desktop
+Categories=Utility;
+Terminal=false

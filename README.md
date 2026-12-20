@@ -7,7 +7,7 @@ sistem tetap Arch Linux. Keryx memakai niri untuk susunan jendela dan
 membangun kontrol desktop yang terasa akrab, baik untuk pengguna Linux lama
 maupun yang baru pindah dari Windows.
 
-[Arsitektur](docs/ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md) · [Validasi](docs/VALIDATION.md)
+[Mulai melanjutkan](docs/HANDOFF.md) · [Arsitektur](docs/ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md) · [Validasi](docs/VALIDATION.md)
 
 ## Prinsip desain
 
@@ -27,6 +27,16 @@ maupun yang baru pindah dari Windows.
 ![Pratinjau tampilan Keryx dengan Akropolis dan panel kapsul](docs/screenshots/preview-02-live.jpg)
 
 *Sesi live dari prototipe 0.2 sebelum migrasi desktop Rust. Ini bukan screenshot niri.*
+
+![Pusat Pengaturan Rust Keryx](docs/screenshots/control-center-rust.png)
+
+*Aplikasi Pusat Pengaturan Rust berjalan di layar virtual. Belum diuji sebagai bagian ISO.*
+
+## Lanjutkan pembangunan
+
+Ikuti [brief handoff](docs/HANDOFF.md) untuk kebutuhan produk, langkah build,
+batas keamanan, dan daftar pemeriksaan. Source ada di crates/ serta
+desktop/archiso/.
 
 ## Status
 

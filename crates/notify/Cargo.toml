@@ -1,0 +1,21 @@
+[package]
+name = "keryx-notify"
+version = "0.1.0"
+edition = "2021"
+description = "Volatile session notification inbox for Keryx"
+publish = false
+
+[dependencies]
+zbus = "=5.19.0"
+
+[dev-dependencies]
+# Peer transport is used ONLY in tests for in-memory D-Bus round trips.
+zbus = { version = "=5.19.0", features = ["p2p"] }
+
+[profile.release]
+opt-level = "s"
+strip = true
+lto = "thin"
+
+[profile.dev]
+debug = 0

@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Keryx Terminal
+Exec=alacritty
+Icon=utilities-terminal
+Categories=Utility;
+Terminal=false

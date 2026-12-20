@@ -1,0 +1,47 @@
+// Keryx: Super is the Windows / Command key. Use Super+F1 to see shortcuts.
+input {
+    keyboard { xkb { layout "us"; }; }
+    touchpad { tap; natural-scroll; }
+}
+layout {
+    gaps 10
+    center-focused-column "on-overflow"
+    default-column-width { proportion 0.66; }
+    focus-ring { width 2; active-color "#f5cc81"; inactive-color "#444047"; }
+    background-color "#12151b"
+}
+hotkey-overlay { skip-at-startup; }
+window-rule {
+    geometry-corner-radius 12
+    clip-to-geometry true
+}
+spawn-at-startup "ironbar"
+spawn-at-startup "/usr/local/bin/keryx-wallpaper"
+spawn-at-startup "/usr/local/bin/keryx-notify"
+spawn-at-startup "/usr/local/bin/keryx-shell" "--welcome"
+spawn-at-startup "/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1"
+screenshot-path "~/Pictures/Screenshots/Keryx-%Y-%m-%d-%H%M%S.png"
+binds {
+    Mod+F1 hotkey-overlay-title="Panduan tombol / Keyboard guide" { show-hotkey-overlay; }
+    Mod+Return hotkey-overlay-title="Terminal" { spawn "alacritty"; }
+    Mod+Space hotkey-overlay-title="Menu aplikasi / Applications" { spawn "keryx-shell" "--menu"; }
+    Mod+Comma hotkey-overlay-title="Pengaturan / Settings" { spawn "keryx-shell" "--settings"; }
+    Mod+E hotkey-overlay-title="Berkas / Files" { spawn "thunar"; }
+    Mod+N hotkey-overlay-title="Jaringan / Network" { spawn "alacritty" "-e" "nmtui"; }
+    Mod+B hotkey-overlay-title="Monitor sistem / System monitor" { spawn "alacritty" "-e" "btop"; }
+    Mod+O repeat=false { toggle-overview; }
+    Mod+Q repeat=false { close-window; }
+    Mod+Left { focus-column-left; }
+    Mod+Right { focus-column-right; }
+    Mod+Up { focus-window-up; }
+    Mod+Down { focus-window-down; }
+    Mod+Shift+Left { move-column-left; }
+    Mod+Shift+Right { move-column-right; }
+    Mod+Page_Up { focus-workspace-up; }
+    Mod+Page_Down { focus-workspace-down; }
+    Mod+F { maximize-column; }
+    Print { screenshot; }
+    XF86AudioRaiseVolume allow-when-locked=true { spawn "wpctl" "set-volume" "@DEFAULT_AUDIO_SINK@" "5%+" "-l" "1.0"; }
+    XF86AudioLowerVolume allow-when-locked=true { spawn "wpctl" "set-volume" "@DEFAULT_AUDIO_SINK@" "5%-"; }
+    XF86AudioMute allow-when-locked=true { spawn "wpctl" "set-mute" "@DEFAULT_AUDIO_SINK@" "toggle"; }
+}

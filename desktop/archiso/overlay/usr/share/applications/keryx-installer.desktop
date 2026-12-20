@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Keryx Installer
+Name[id]=Pemasang Keryx
+Comment=Review your live system and open guided installation
+Comment[id]=Tinjau sistem live dan buka pemasangan terpandu
+Exec=/usr/local/bin/keryx-installer
+Icon=system-software-install
+Terminal=false
+Categories=System;
+Keywords=installer;installation;setup;keryx;arch;

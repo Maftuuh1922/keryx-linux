@@ -1,0 +1,13 @@
+#!/bin/sh
+# Dedicated root entrypoint. Never accepts user arguments, commands or paths.
+set -eu
+[ "$#" = 0 ] || { echo "The installer launcher takes no arguments." >&2; exit 2; }
+[ "$(id -u)" = 0 ] || { echo "Open this installer through the Keryx live desktop." >&2; exit 1; }
+[ -t 0 ] && [ -t 1 ] || { echo "An interactive terminal is required." >&2; exit 1; }
+/usr/bin/mountpoint -q /run/archiso/bootmnt || { echo "The installer is only available in the live ISO." >&2; exit 1; }
+umask 077
+cd /
+# No user Python path, startup files, TERMINFO, locale modules, editor, systemd settings or proxy environment.
+exec /usr/bin/flock -n /run/keryx-installer.lock /usr/bin/env -i \
+    HOME=/root PATH=/usr/bin TERM=xterm-256color LANG=C.UTF-8 \
+    /usr/bin/python -I /usr/share/keryx/install/run-guided.py

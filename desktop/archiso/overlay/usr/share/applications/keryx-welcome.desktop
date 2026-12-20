@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Keryx Menu
+Exec=keryx-shell --menu
+Icon=preferences-desktop
+Categories=Utility;
+Terminal=false

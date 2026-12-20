@@ -1,0 +1,18 @@
+.hermes-installer { background-color:#141c1b; color:#e8dfc7; }
+.hermes-installer label {color:#e8dfc7;}
+.hermes-installer .hermes-kicker { color:#d6bb80; padding:5px 0 6px 0; }
+.hermes-installer .hermes-heading { color:#f5ecd3; margin-top:8px; }
+.hermes-installer .hermes-step { color:#c1b799; background:#222d29; border-radius:6px; padding:8px 7px; }
+.hermes-installer .hermes-step-active { color:#111a15; background:#d1b477; border-radius:6px; padding:8px 7px; }
+.hermes-installer .hermes-check { background:#202c26; color:#eee5ce; padding:9px; border-radius:7px; }
+.hermes-installer .hermes-warning { background:#392624; color:#ffe2c8; padding:9px; border-radius:7px; }
+.hermes-installer .hermes-footer { background:#1b2521; border-radius:7px; }
+.hermes-installer button { background-image:none; background-color:#263832; color:#eae1c8; padding:6px 12px; border-color:#445c50; border-radius:7px; }
+.hermes-installer button:hover {background-color:#385149;}
+.hermes-installer button.suggested-action { background-color:#d1b477; color:#161c17; }
+.hermes-installer button.destructive-action { background-color:#793d32; color:#fff2dc; }
+.hermes-installer button:disabled { background-color:#26302a; color:#929889; }
+.hermes-installer button:focus, .hermes-installer entry:focus {outline:2px solid #f1ce7e; outline-offset:-2px;}
+
+.hermes-installer .hermes-sidebar { background:#202b26; color:#e8dfc7; border:1px solid #445c50; border-radius:8px; }
+.hermes-installer .hermes-sidebar row:selected { background-color:#665b39; color:#fff3d3; }

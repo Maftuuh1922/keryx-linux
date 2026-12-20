@@ -1,0 +1,3 @@
+#!/bin/sh
+# This is an unprivileged front end. Existing polkit/back-end safeguards remain separate.
+exec /usr/share/keryx/installer-ui/bin/installer "$@"

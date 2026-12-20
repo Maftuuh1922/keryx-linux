@@ -1,0 +1,7 @@
+polkit.addRule(function(action, subject) {
+    if (action.id === "org.keryxlinux.installer.guided" &&
+        action.lookup("program") === "/usr/local/bin/keryx-install-guided" &&
+        subject.user === "keryx" && subject.local && subject.active) {
+        return polkit.Result.YES;
+    }
+});
