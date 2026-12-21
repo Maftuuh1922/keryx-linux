@@ -12,8 +12,17 @@ art=/usr/share/keryx/wallpapers/$choice.png
 /usr/bin/awww-daemon & child=$!
 trap 'kill "$child" 2>/dev/null || :' HUP INT TERM EXIT
 i=0
-while ! /usr/bin/awww query >/dev/null 2>&1; do
-  i=$((i+1)); [ "$i" -lt 40 ] || exit 1; sleep .15
+# A virtual GPU can take longer to expose its first output after login.
+while :; do
+  if /usr/bin/awww query 2>/dev/null | grep -q '[^[:space:]]' &&
+     /usr/bin/awww img "$art" --transition-type none; then
+    break
+  fi
+  i=$((i+1))
+  if ! kill -0 "$child" 2>/dev/null || [ "$i" -ge 120 ]; then
+    printf '%s\n' 'Keryx: wallpaper daemon exited or no display became ready.' >&2
+    exit 1
+  fi
+  sleep .5
 done
-/usr/bin/awww img "$art" --transition-type none
 wait "$child"

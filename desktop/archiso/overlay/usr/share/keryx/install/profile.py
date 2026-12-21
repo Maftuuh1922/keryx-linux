@@ -10,7 +10,7 @@ PROFILE_NAME = "Keryx Linux"
 PACKAGES = [
     "greetd",
     "greetd-tuigreet",
-    "xdg-desktop-portal-gtk",
+    "xdg-desktop-portal-gtk", "xdg-desktop-portal-gnome", "swayidle",
     "xorg-xwayland",
     "xkeyboard-config",
     "wl-clipboard",
@@ -61,10 +61,11 @@ PACKAGES = [
     "awww",
     "polkit-gnome",
     "xwayland-satellite",
+    "brightnessctl", "iw", "upower", "gtklock",
     "btop"
 ]
-THEME_DIRS = ["etc/skel/.config", "usr/share/keryx/wallpapers", "usr/share/keryx/icons", "usr/share/keryx/previews"]
-SHELL_HELPERS = ["session", "shell", "metrics", "notify", "wallpaper", "welcome", "fetch"]
+THEME_DIRS = ["etc/skel/.config", "usr/share/keryx/wallpapers", "usr/share/keryx/icons", "usr/share/keryx/previews", "usr/share/keryx/lock"]
+SHELL_HELPERS = ["session", "shell", "metrics", "notify", "wallpaper", "welcome", "fetch", "lock", "idle"]
 
 
 def _target(installation) -> Path:

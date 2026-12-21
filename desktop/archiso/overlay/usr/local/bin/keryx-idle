@@ -1,0 +1,8 @@
+#!/bin/sh
+# No automatic lock in a passwordless live session or an isolated UI test.
+set -eu
+[ "$#" = 0 ] || exit 2
+[ "${KERYX_STATUS_READONLY:-0}" != 1 ] || exit 0
+[ ! -e /etc/keryx-live ] && [ ! -d /run/archiso/bootmnt ] || exit 0
+[ "$(id -u)" != 0 ] && [ -n "${WAYLAND_DISPLAY:-}" ] || exit 1
+exec /usr/bin/swayidle -w timeout 600 '/usr/local/bin/keryx-lock' lock '/usr/local/bin/keryx-lock'

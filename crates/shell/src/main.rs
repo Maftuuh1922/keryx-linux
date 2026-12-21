@@ -117,6 +117,8 @@ enum Act {
     BlurApps,
     Contrast,
     Art(Art),
+    Preferences,
+    Panel(u8),
     Network,
     Audio,
     Monitor,
@@ -168,11 +170,18 @@ fn l<'a>(id: bool, a: &'a str, b: &'a str) -> &'a str {
 }
 unsafe fn glyph(act: Act, tint: &str) -> P {
     let path = match act {
+        Act::Preferences => "M3 7h4m4 0h10M3 17h10m4 0h4M7 4h4v6H7zM13 14h4v6h-4z",
+        Act::Contrast => "M12 2a10 10 0 1 0 .1 0 M12 2v20M15 6v12m3-9v6",
+        Act::Lang => "M12 2a10 10 0 1 0 .1 0M2 12h20M12 2q-9 10 0 20M12 2q9 10 0 20",
         Act::Home => "M3 4h7v7H3z M14 4h7v4h-7z M3 15h7v5H3z M14 12h7v8h-7z",
         Act::Style=>"M3 6h4m4 0h10M3 18h10m4 0h4M3 12h11m4 0h3 M7 4h4v4H7z M14 10h4v4h-4z M13 16h4v4h-4z",
         Act::Close=>"M6 6l12 12M6 18L18 6",
         Act::Music=>"M9 17V6l11-3v12M9 9l11-3M9 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0M20 15a3 3 0 1 1-6 0 3 3 0 1 1 6 0",
         Act::Paper => "M3 5h18v14H3z M4 16l5-6 4 4 2-2 5 5 M16 8h1v1h-1z",
+        Act::Panel(1) => "M6 6l12 11-6 5V2l6 5L6 18",
+        Act::Panel(3) => "M2 6h17v12H2z M22 10v4 M6 10v4m4-4v4m4-4v4",
+        Act::Panel(5) => "M2 4h20v13H2z M12 17v4 M7 21h10",
+        Act::Panel(4) => "M3 5h18v11h-6v4H9v-4H3z M8 6v3m4-3v3m4-3v3",
         Act::Network => "M2 8Q12 0 22 8 M5 12Q12 6 19 12 M8 16Q12 12 16 16 M12 19v1",
         Act::Audio => "M3 9h4l5-4v14l-5-4H3z M16 9q4 3 0 6 M18 5q7 7 0 14",
         Act::Monitor => "M3 17V6h18v11H3z M7 12h2l2-3 3 6 2-3h2 M9 21h6",
@@ -183,7 +192,7 @@ unsafe fn glyph(act: Act, tint: &str) -> P {
     };
     let size = if matches!(
         act,
-        Act::Audio | Act::Network | Act::Monitor | Act::Terminal
+        Act::Panel(_) | Act::Audio | Act::Network | Act::Monitor | Act::Terminal
     ) {
         26
     } else {
@@ -227,6 +236,7 @@ fn cmd(a: Act) -> Option<(PathBuf, Vec<&'static str>)> {
         Act::Audio => &[("pavucontrol", &[]), ("pwvucontrol", &[])],
         Act::Terminal => &[("alacritty", &[]), ("foot", &[])],
         Act::Files => &[("thunar", &[]), ("nautilus", &[]), ("pcmanfm", &[])],
+        Act::Preferences => return Some((env::current_exe().ok()?, vec!["--preferences"])),
         Act::Monitor => return Some((env::current_exe().ok()?, vec!["--tasks"])),
         _ => return None,
     };
@@ -302,6 +312,30 @@ impl App {
                 self.tab = a;
                 self.note.clear();
                 return;
+            }
+            Act::Panel(_) | Act::Network | Act::Audio => {
+                let page = match a {
+                    Act::Panel(n) => n,
+                    Act::Audio => 2,
+                    _ => 0,
+                };
+                self.note = if self.preview {
+                    l(
+                        id,
+                        "Pratinjau · kontrol perangkat terkunci.",
+                        "Preview · device controls locked.",
+                    )
+                } else if island::request(4 + page) {
+                    ""
+                } else {
+                    l(
+                        id,
+                        "Bilah Keryx tidak berjalan.",
+                        "Keryx panel is not running.",
+                    )
+                }
+                .into();
+                record = false;
             }
             Act::Close => return,
             Act::History => {
@@ -405,7 +439,7 @@ impl App {
         }
         if matches!(
             act,
-            Act::Audio | Act::Network | Act::Monitor | Act::Terminal
+            Act::Panel(_) | Act::Audio | Act::Network | Act::Monitor | Act::Terminal
         ) {
             gtk_button_set_image_position(b, 2);
         }
@@ -542,12 +576,14 @@ impl App {
                 gtk_box_pack_start(middle, quick, 1, 1, 0);
                 for pair in [
                     [
-                        (l(i, "Jaringan", "Network"), Act::Network),
-                        (l(i, "Audio", "Audio"), Act::Audio),
+                        ("Wi-Fi", Act::Network),
+                        ("Bluetooth", Act::Panel(1)),
+                        ("Audio", Act::Audio),
                     ],
                     [
-                        ("Terminal", Act::Terminal),
-                        (l(i, "Kinerja", "Resources"), Act::Monitor),
+                        (l(i, "Baterai", "Battery"), Act::Panel(3)),
+                        ("LAN", Act::Panel(4)),
+                        (l(i, "Layar", "Display"), Act::Panel(5)),
                     ],
                 ] {
                     let row = gtk_box_new(0, 9);
@@ -785,6 +821,18 @@ impl App {
             self.row(
                 b,
                 &[
+                    ("Terminal", Act::Terminal, false),
+                    (l(i, "Kinerja", "Resources"), Act::Monitor, false),
+                    (
+                        l(i, "Semua pengaturan", "All settings"),
+                        Act::Preferences,
+                        false,
+                    ),
+                ],
+            );
+            self.row(
+                b,
+                &[
                     (l(i, "Berkas", "Files"), Act::Files, false),
                     (
                         l(i, "Kontras tinggi", "High contrast"),
@@ -813,6 +861,8 @@ fn main() {
                 | "--bluetooth"
                 | "--volume"
                 | "--battery"
+                | "--display"
+                | "--lan"
                 | "--preferences"
                 | "--tasks"
                 | "--appearance"
@@ -833,7 +883,7 @@ fn main() {
         std::process::exit(2)
     }
     if args.iter().any(|s| s == "--help") {
-        println!("keryx-shell [--wifi|--bluetooth|--volume|--battery|--preferences|--tasks|--appearance|--island|--history|--settings|--go|--keys|--menu|--welcome] [--preview]\n--preview  isolated UI; no disk writes, external launches or notification reads\n--check    read-only diagnostic without a display\n--css      print default theme stylesheet");
+        println!("keryx-shell [--wifi|--bluetooth|--volume|--battery|--lan|--display|--preferences|--tasks|--appearance|--island|--history|--settings|--go|--keys|--menu|--welcome] [--preview]\n--preview  isolated UI; no disk writes, external launches or notification reads\n--check    read-only diagnostic without a display\n--css      print default theme stylesheet");
         return;
     }
     if args.iter().any(|s| s == "--css") {
@@ -863,9 +913,16 @@ fn main() {
         .and_then(|f| fs::read_to_string(f).ok())
         .map(|s| Pref::parse(&s))
         .unwrap_or_default();
-    if let Some(i) = ["--wifi", "--bluetooth", "--volume", "--battery"]
-        .iter()
-        .position(|arg| args.iter().any(|v| v == arg))
+    if let Some(i) = [
+        "--wifi",
+        "--bluetooth",
+        "--volume",
+        "--battery",
+        "--lan",
+        "--display",
+    ]
+    .iter()
+    .position(|arg| args.iter().any(|v| v == arg))
     {
         if !preview && !island::request(4 + i as u8) {
             eprintln!("Keryx: bilah status tidak berjalan");

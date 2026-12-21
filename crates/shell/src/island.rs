@@ -18,7 +18,10 @@ extern "C" {
     fn gtk_box_set_center_widget(b: P, w: P);
     fn gtk_label_set_ellipsize(w: P, mode: i32);
     fn gtk_revealer_new() -> P;
+    fn gtk_revealer_get_reveal_child(w: P) -> i32;
+    fn gtk_revealer_get_child_revealed(w: P) -> i32;
     fn gtk_revealer_set_reveal_child(w: P, on: i32);
+    fn gtk_revealer_set_transition_type(w: P, kind: i32);
     fn gtk_revealer_set_transition_duration(w: P, ms: u32);
     fn gtk_widget_set_visible(w: P, on: i32);
     fn g_bus_get_sync(bus: i32, cancel: P, err: P) -> P;
@@ -234,7 +237,7 @@ pub unsafe fn theme(css: P, p: &Pref, expanded: bool) {
     } else {
         String::new()
     };
-    style.push_str(include_str!("island.css"));
+    style.push_str(&include_str!("island.css").replace("@tint", p.art.gold()));
     if !expanded {
         style.push_str(".island {background:#121110;}");
     }
@@ -269,6 +272,9 @@ struct Island {
 }
 impl Island {
     unsafe fn toggle(&mut self, op: u8) {
+        if let Some(t) = self.tray.as_mut() {
+            t.close();
+        }
         self.until = None;
         if op == 1 {
             self.app.collapse();
@@ -293,7 +299,6 @@ impl Island {
         self.update();
     }
     unsafe fn update(&mut self) {
-        let active = self.open || self.until.is_some();
         if self.dirty {
             self.dirty = false;
             let list = notify::history();
@@ -339,11 +344,33 @@ impl Island {
                 .as_ptr(),
             );
         }
-        gtk_revealer_set_reveal_child(self.reveal, (self.open || self.until.is_some()) as i32);
-        gtk_window_resize(gtk_widget_get_toplevel(self.reveal), 1, 1);
-        if !active {
-            gtk_revealer_set_reveal_child(self.reveal, 0);
+        let active = (self.open || self.until.is_some()) as i32;
+        let lite = matches!(self.app.p.finish, Finish::Lite);
+        gtk_revealer_set_transition_duration(
+            self.reveal,
+            if lite {
+                0
+            } else if active == 1 {
+                210
+            } else {
+                170
+            },
+        );
+        if active == 1 {
+            gtk_widget_set_visible(self.reveal, 1);
         }
+        gtk_revealer_set_reveal_child(self.reveal, active);
+        if active == 0 && (lite || gtk_revealer_get_child_revealed(self.reveal) == 0) {
+            finish_reveal(self.reveal, NIL, NIL);
+        }
+        gtk_window_resize(gtk_widget_get_toplevel(self.reveal), 1, 1);
+    }
+}
+unsafe extern "C" fn finish_reveal(reveal: P, _: P, _: P) {
+    if gtk_revealer_get_reveal_child(reveal) == 0 && gtk_revealer_get_child_revealed(reveal) == 0 {
+        // Only release the panel's width once the exit animation has settled.
+        gtk_widget_set_visible(reveal, 0);
+        gtk_window_resize(gtk_widget_get_toplevel(reveal), 1, 1);
     }
 }
 unsafe extern "C" fn event(_: P, _: P, path: P, _: P, member: P, _: P, data: P) {
@@ -371,11 +398,14 @@ unsafe extern "C" fn tick(data: P) -> i32 {
         .socket
         .as_ref()
         .is_some_and(|s| s.recv(&mut buf).ok() == Some(1))
-        && buf[0] <= 7
+        && buf[0] <= 9
     {
         if buf[0] < 4 {
             state.toggle(buf[0]);
         } else if let Some(t) = state.tray.as_mut() {
+            state.app.collapse();
+            state.open = false;
+            state.dirty = true;
             t.open((buf[0] - 4) as usize);
         }
     }
@@ -512,7 +542,15 @@ pub(super) unsafe fn run(win: P, css: P, mut app: Box<App>, startup: bool) {
     let play = button(music, "▶", "Putar / jeda");
     let next = button(music, "│▶", "Berikutnya");
     let reveal = gtk_revealer_new();
-    gtk_revealer_set_transition_duration(reveal, 190);
+    gtk_revealer_set_transition_type(reveal, 5); // GTK_REVEALER_TRANSITION_TYPE_SLIDE_DOWN
+    g_signal_connect_data(
+        reveal,
+        c("notify::child-revealed").as_ptr(),
+        finish_reveal as P,
+        NIL,
+        NIL,
+        0,
+    );
     pack(base, reveal);
     let content = gtk_box_new(1, 10);
     gtk_container_add(reveal, content);
@@ -521,12 +559,20 @@ pub(super) unsafe fn run(win: P, css: P, mut app: Box<App>, startup: bool) {
     gtk_label_set_line_wrap(messages, 1);
     gtk_label_set_max_width_chars(messages, 44);
     gtk_label_set_xalign(messages, 0.);
-    pack(content, messages);
+    let inbox = gtk_box_new(0, 12);
+    class(inbox, "inbox");
+    pack(content, inbox);
+    let mark = status::etch::stamp("bell", app.p.art.gold(), 22);
+    if !mark.is_null() {
+        pack(inbox, mark);
+    }
+    pack(inbox, messages);
     let actions = gtk_box_new(0, 8);
     class(actions, "actions");
     pack(content, actions);
     let quiet = button(actions, "Jangan Ganggu", "Ubah Jangan Ganggu");
     let clear = button(actions, "Bersihkan", "Bersihkan riwayat");
+    status::etch::attach(clear, "minus", app.p.art.gold());
     // Process-lifetime pointers for this standalone GTK event loop.
     let socket = if app.preview {
         None
@@ -626,6 +672,7 @@ pub(super) unsafe fn run(win: P, css: P, mut app: Box<App>, startup: bool) {
         NIL,
     );
     gtk_widget_show_all(win);
+    gtk_widget_set_visible(reveal, 0);
     gtk_widget_set_visible(prev, 0);
     gtk_widget_set_visible(next, 0);
     gtk_widget_set_visible(music, 0);

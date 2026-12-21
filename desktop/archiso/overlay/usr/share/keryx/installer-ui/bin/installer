@@ -16,7 +16,7 @@ STYLE = PACK / "installer.css"
 
 WORDS = {
  "en": {
-  "title": "Keryx Installer", "strap": "KERYX LINUX  /  LIVE",
+  "title": "Keryx Installer", "strap": "K E R Y X   ░▒▓   LIVE",
   "stages": ("Welcome", "Readiness", "Drive", "Review"),
   "heads": ("A workspace of your own.", "Before you install.", "Find the right drive.", "Review before installing."),
   "blurbs": (
@@ -37,9 +37,9 @@ WORDS = {
   "heading": "Drive information"
  },
  "id": {
-  "title": "Pemasang Keryx", "strap": "KERYX LINUX  /  LIVE",
+  "title": "Pemasang Keryx", "strap": "K E R Y X   ░▒▓   LIVE",
   "stages": ("Mulai", "Persiapan", "Drive tujuan", "Tinjau"),
-  "heads": ("Ruang kerja milikmu.", "Siapkan pemasangan.", "Kenali drive tujuan.", "Tinjau sebelum memasang."),
+  "heads": ("Pasang Keryx Linux", "Siapkan pemasangan.", "Kenali drive tujuan.", "Tinjau sebelum memasang."),
   "blurbs": (
    "Jelajahi desktop live Keryx tanpa memasang. Lanjutkan hanya jika kamu memang ingin memasangnya ke sebuah drive.",
    "Sambungkan daya jika bisa. Untuk pemasangan, siapkan koneksi internet dan cadangan. Belum ada data yang ditulis ke disk.",
@@ -102,7 +102,7 @@ def cli():
     except (OSError, UnicodeError):
         saved = ""
     locale = os.getenv("LC_ALL") or os.getenv("LC_MESSAGES") or os.getenv("LANG") or "en"
-    lang = args.lang or (saved if saved in WORDS else ("id" if locale.startswith("id") else "en"))
+    lang = args.lang or (saved if saved in WORDS else "id")
     if args.preview_text:
         s=WORDS[lang]
         for stage, head, blurb in zip(s["stages"], s["heads"], s["blurbs"]):
@@ -134,7 +134,15 @@ def cli():
                 self.win = Gtk.ApplicationWindow(application=self)
                 self.win.set_title(s["title"])
                 self.win.get_style_context().add_class("hermes-installer")
-                self.win.set_default_size(794,660)
+                header = Gtk.HeaderBar()
+                header.set_show_close_button(True)
+                header.set_decoration_layout(":close")
+                header.get_style_context().add_class("kx-header")
+                brand = Gtk.Label(label=s["strap"])
+                brand.get_style_context().add_class("kx-brand")
+                header.pack_start(brand)
+                self.win.set_titlebar(header)
+                self.win.set_default_size(794,640)
                 self.win.set_position(Gtk.WindowPosition.CENTER)
                 self.win.connect("delete-event", lambda *_: False)
                 self.render()
@@ -162,13 +170,9 @@ def cli():
             scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
             root.pack_start(scroll,True,True,0)
             panel = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=13)
-            panel.set_border_width(28)
+            panel.set_border_width(22)
             scroll.add(panel)
 
-            kicker = Gtk.Box(spacing=10)
-            kicker.get_style_context().add_class("hermes-kicker")
-            kicker.pack_start(self.label(s["strap"],0.92,True),False,False,0)
-            panel.pack_start(kicker,False,False,0)
             stages = Gtk.Box(spacing=7, homogeneous=True)
             stages.get_style_context().add_class("hermes-steps")
             for number, stage_title in enumerate(s["stages"]):
@@ -182,7 +186,7 @@ def cli():
                 banner_path = ART/"installer-banner.png"
             if self.stage == 0 and banner_path.is_file():
                 try:
-                    banner = GdkPixbuf.Pixbuf.new_from_file_at_scale(str(banner_path),520,130,True)
+                    banner = GdkPixbuf.Pixbuf.new_from_file_at_scale(str(banner_path),700,210,True)
                     panel.pack_start(Gtk.Image.new_from_pixbuf(banner),False,False,0)
                 except GLib.Error: pass
             heading = self.label(s["heads"][self.stage],1.75,True)
@@ -190,6 +194,11 @@ def cli():
             panel.pack_start(heading,False,False,0)
             panel.pack_start(self.label(s["blurbs"][self.stage]),False,False,0)
             panel.pack_start(Gtk.Separator(orientation=Gtk.Orientation.HORIZONTAL),False,False,0)
+            if self.stage == 0:
+                for detail in (("Akun dan kata sandi diatur di pemasang terpandu.", "Tidak ada drive yang dipilih otomatis.") if lang == "id" else ("Set your account and password in the guided installer.", "No drive is selected automatically.")):
+                    item = self.label(detail, .95)
+                    item.get_style_context().add_class("hermes-check")
+                    panel.pack_start(item,False,False,0)
             if self.stage in (1,3):
                 warning = self.label(s["risk"],1.0,True)
                 warning.get_style_context().add_class("hermes-warning")
@@ -315,7 +324,7 @@ def cli():
                 self.status.set_text(s["busy"])
                 return
             try:
-                self.child = subprocess.Popen(["/usr/bin/alacritty", "--title", "Keryx Guided Installer", "-e", "/usr/bin/pkexec", GUIDED], start_new_session=True)
+                self.child = subprocess.Popen(["/usr/bin/alacritty", "--title", "Keryx · Pemasangan", "--option", 'window.startup_mode="Maximized"', "-e", "/usr/bin/pkexec", GUIDED], start_new_session=True)
                 self.status.set_text(s["ready"])
             except OSError:
                 self.status.set_text(s["failed"])

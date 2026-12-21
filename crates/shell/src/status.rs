@@ -1,4 +1,8 @@
 use super::*;
+#[path = "display.rs"]
+mod display;
+#[path = "radios.rs"]
+mod radios;
 pub fn battery(v: &str, status: &str) -> Option<(u8, bool)> {
     let v = v.trim().parse::<u8>().ok()?;
     (v <= 100).then_some((v, status.trim() == "Charging"))
@@ -195,6 +199,12 @@ struct Snapshot {
     profile: String,
     profiles: String,
     lan: bool,
+    extra: Option<(usize, String)>,
+    charge_log: Vec<(u64, u8)>,
+    link: radios::Link,
+    battery_state: String,
+    watts: Option<f64>,
+    full: Option<f64>,
 }
 fn query(args: &[&str]) -> String {
     Command::new("/usr/bin/timeout")
@@ -208,7 +218,46 @@ fn query(args: &[&str]) -> String {
         .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
         .unwrap_or_default()
 }
-fn sample() -> Snapshot {
+fn charge_samples(raw: &str) -> Vec<(u64, u8)> {
+    let mut a = raw.split_whitespace();
+    if a.next() != Some("a(udu)") {
+        return vec![];
+    }
+    let count = a
+        .next()
+        .and_then(|v| v.parse::<usize>().ok())
+        .unwrap_or(0)
+        .min(512);
+    let mut result = Vec::new();
+    for _ in 0..count {
+        let (Some(t), Some(v), Some(mode)) = (a.next(), a.next(), a.next()) else {
+            break;
+        };
+        if mode == "0" {
+            continue;
+        }
+        if let (Ok(t), Some(v)) = (t.parse::<u64>(), num(v)) {
+            if (0.0..=100.0).contains(&v) && t > 0 {
+                result.push((t, v.round() as u8))
+            }
+        }
+    }
+    result.sort_unstable();
+    result.dedup_by_key(|x| x.0);
+    result
+}
+#[test]
+fn real_samples_only() {
+    assert_eq!(
+        charge_samples("a(udu) 5 99 20 2 22 90 2 66 0 0 75 101 1 87 NaN 1"),
+        vec![(22, 90), (99, 20)]
+    );
+}
+fn sample(page: Option<usize>) -> Snapshot {
+    let mut charge_log = vec![];
+    let mut battery_state = String::new();
+    let mut watts = None;
+    let mut full = None;
     let bat_full = fs::read_dir("/sys/class/power_supply")
         .into_iter()
         .flatten()
@@ -218,22 +267,51 @@ fn sample() -> Snapshot {
             if read("type").trim() != "Battery" || read("present").trim() == "0" {
                 return None;
             }
-            let en = {
-                let a = read("energy_now");
-                if a.trim().is_empty() {
-                    read("charge_now")
-                } else {
-                    a
+            battery_state = read("status").trim().into();
+            if page == Some(3) {
+                let name = entry.file_name().to_string_lossy().into_owned();
+                if name.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'_') {
+                    charge_log = charge_samples(&query(&[
+                        "busctl",
+                        "--system",
+                        "call",
+                        "org.freedesktop.UPower",
+                        &format!("/org/freedesktop/UPower/devices/battery_{name}"),
+                        "org.freedesktop.UPower.Device",
+                        "GetHistory",
+                        "suu",
+                        "charge",
+                        "86400",
+                        "256",
+                    ]));
                 }
+            }
+            let volts = num(&read("voltage_now"))
+                .filter(|v| *v > 0.)
+                .map(|v| v / 1e6);
+            let energy = |suffix: &str| {
+                num(&read(&format!("energy_{suffix}")))
+                    .or_else(|| Some(num(&read(&format!("charge_{suffix}")))? * volts?))
             };
+            let en = energy("now").map(|n| n.to_string()).unwrap_or_default();
+            full = energy("full").map(|n| n / 1e6);
+            watts = num(&read("power_now"))
+                .map(|v| v.abs() / 1e6)
+                .or_else(|| Some(volts? * num(&read("current_now"))?.abs() / 1e6));
+            let current = watts
+                .zip(volts)
+                .map(|(w, v)| (w * 1e6 / v).to_string())
+                .unwrap_or_default();
             battery_detail(
                 &read("capacity"),
                 &read("status"),
-                &read("energy_full"),
-                &read("energy_full_design"),
+                &energy("full").map(|v| v.to_string()).unwrap_or_default(),
+                &energy("full_design")
+                    .map(|v| v.to_string())
+                    .unwrap_or_default(),
                 &en,
                 &read("voltage_now"),
-                &read("current_now"),
+                &current,
                 &read("cycle_count"),
             )
         });
@@ -276,6 +354,7 @@ fn sample() -> Snapshot {
     } else {
         query(&["powerprofilesctl", "list"])
     };
+    let mut link = radios::Link::default();
     Snapshot {
         bat,
         bat_detail,
@@ -286,6 +365,28 @@ fn sample() -> Snapshot {
         profile,
         profiles,
         lan,
+        watts,
+        charge_log,
+        battery_state,
+        full,
+        extra: page.map(|i| {
+            (
+                i,
+                match i {
+                    0 => radios::wifi(),
+                    1 => radios::bluetooth(&mut link),
+                    5 => display::info(),
+                    4 => query(&["nmcli", "-t", "-f", "DEVICE,TYPE,STATE", "device", "status"])
+                        .lines()
+                        .filter(|s| s.contains(":ethernet:"))
+                        .take(3)
+                        .collect::<Vec<_>>()
+                        .join("\n"),
+                    _ => String::new(),
+                },
+            )
+        }),
+        link,
     }
 }
 fn icon(i: usize, s: &Snapshot, ink: &str) -> String {
@@ -340,11 +441,17 @@ fn icon(i: usize, s: &Snapshot, ink: &str) -> String {
                 d+="<path d='M17 2l-7 11h5l-2 9 8-12h-6z' fill='#171917' stroke='#85dfad' stroke-width='1'/>";
             }
         }
+        5 => d += "<rect x='2' y='4' width='20' height='13' rx='2'/><path d='M12 17v4M7 21h10'/>",
         _ => d += "<path d='M3 5h18v11h-6v4H9v-4H3z M8 6v3m4-3v3m4-3v3'/>",
     }
     format!("<svg xmlns='http://www.w3.org/2000/svg' width='{width}' height='24' viewBox='0 0 {width} 24' color='{ink}' stroke='{ink}' stroke-width='1.85' stroke-linejoin='round' stroke-linecap='round' fill='none'>{d}</svg>")
 }
 extern "C" {
+    fn gtk_style_context_remove_class(ctx: P, name: *const c_char);
+    fn gtk_event_box_new() -> P;
+    fn gtk_widget_set_name(w: P, n: *const c_char);
+    fn gtk_progress_bar_new() -> P;
+    fn gtk_progress_bar_set_fraction(bar: P, f: f64);
     fn gtk_layer_init_for_window(w: P);
     fn gtk_layer_set_namespace(w: P, name: *const c_char);
     fn gtk_layer_set_layer(w: P, n: i32);
@@ -358,11 +465,18 @@ extern "C" {
     fn gtk_widget_set_halign(w: P, align: i32);
     fn gtk_label_set_text(w: P, t: *const c_char);
 }
-const NAMES: [&str; 5] = ["Wi-Fi", "Bluetooth", "Volume", "Baterai", "Ethernet"];
+const NAMES: [&str; 6] = [
+    "Wi-Fi",
+    "Bluetooth",
+    "Volume",
+    "Baterai",
+    "Ethernet",
+    "Layar",
+];
 const OPS: &[(&str, &[&str])] = &[
     ("Pilih jaringan", &["alacritty", "-e", "nmtui-connect"]),
-    ("Koneksi", &["nm-connection-editor"]),
-    ("Perangkat", &["blueman-manager"]),
+    ("Koneksi & DNS", &["nm-connection-editor"]),
+    ("Kelola perangkat", &["blueman-manager"]),
     ("Aktifkan", &["bluetoothctl", "power", "on"]),
     ("Matikan", &["bluetoothctl", "power", "off"]),
     (
@@ -390,6 +504,12 @@ const OPS: &[(&str, &[&str])] = &[
     ("Performa", &["powerprofilesctl", "set", "performance"]),
     ("Wi-Fi aktif", &["nmcli", "radio", "wifi", "on"]),
     ("Wi-Fi mati", &["nmcli", "radio", "wifi", "off"]),
+    ("Redupkan", &["brightnessctl"]),
+    ("Terangkan", &["brightnessctl"]),
+    ("Teks −", &["gsettings"]),
+    ("Teks +", &["gsettings"]),
+    ("Skala 1×", &["niri"]),
+    ("Skala 2×", &["niri"]),
 ];
 fn on_page(page: Option<usize>, j: usize) -> bool {
     match page {
@@ -398,12 +518,30 @@ fn on_page(page: Option<usize>, j: usize) -> bool {
         Some(2) => matches!(j, 5..=8),
         Some(3) => matches!(j, 9..=11),
         Some(4) => j == 1,
+        Some(5) => matches!(j, 14..=19),
         _ => false,
     }
 }
 fn allowed(page: Option<usize>, j: usize, readonly: bool, confirmed: bool) -> bool {
     !readonly && on_page(page, j) && (!matches!(j, 4 | 13) || confirmed)
 }
+#[test]
+fn dot_chart_is_honest() {
+    let empty = dot_chart(&[], "#fff");
+    assert!(!empty.contains("class='sample'"));
+    let full = dot_chart(&[0, 50, 100], "#fff");
+    assert_eq!(full.matches("class='sample'").count(), 3);
+    assert_eq!(
+        dot_chart(&[40; 64], "#fff")
+            .matches("class='sample'")
+            .count(),
+        32
+    );
+}
+#[path = "etch.rs"]
+pub(crate) mod etch;
+#[cfg(test)]
+use etch::dot_chart;
 pub struct Tray {
     confirm: P,
     pending: Option<usize>,
@@ -412,7 +550,13 @@ pub struct Tray {
     panel: P,
     heading: P,
     detail: P,
-    graph: P,
+    meter: P,
+    number: P,
+    facts: P,
+    badge: P,
+    bt_history: Vec<i16>,
+    wifi_history: Vec<u8>,
+    volume_history: Vec<u8>,
     msg: P,
     history: Vec<u8>,
     buttons: Vec<P>,
@@ -487,7 +631,7 @@ unsafe fn set(w: P, text: &str) {
     gtk_widget_set_visible(w, (!text.is_empty()) as i32);
 }
 impl Tray {
-    unsafe fn close(&mut self) {
+    pub(super) unsafe fn close(&mut self) {
         self.pending = None;
         gtk_widget_set_visible(self.confirm, 0);
         self.page = None;
@@ -501,7 +645,13 @@ impl Tray {
         }
         self.pending = None;
         gtk_widget_set_visible(self.confirm, 0);
+        if i >= NAMES.len() {
+            return;
+        }
         self.page = Some(i);
+        if self.rx.is_none() {
+            self.scan(None);
+        }
         set(self.msg, "");
         self.draw();
         gtk_widget_set_visible(self.panel, 1);
@@ -514,8 +664,12 @@ impl Tray {
         self.last = Instant::now();
         let (tx, rx) = mpsc::channel();
         self.rx = Some(rx);
+        let page = self.page;
         std::thread::spawn(move || {
             let ok = op.is_none_or(|i| {
+                if (14..=19).contains(&i) {
+                    return display::change(i - 14).is_ok();
+                }
                 Command::new("/usr/bin/timeout")
                     .arg("6")
                     .args(OPS[i].1)
@@ -523,12 +677,13 @@ impl Tray {
                     .status()
                     .is_ok_and(|s| s.success())
             });
-            let data = sample();
+            let data = sample(page);
             let ok = ok
                 && op.is_none_or(|i| match i {
                     9..=11 => data.profile == OPS[i].1[2],
                     3 | 4 => data.bt == Some(i == 3),
                     12 | 13 => data.radio == Some(i == 12),
+                    14..=19 => true,
                     _ => data.audio.is_some(),
                 });
             let _ = tx.send((data, ok));
@@ -555,7 +710,36 @@ impl Tray {
                     save_history(&self.history);
                 }
             }
+            let stale = state.extra.as_ref().map(|e| e.0) != self.page;
+            for (hist, v) in [
+                (&mut self.wifi_history, state.signal),
+                (
+                    &mut self.volume_history,
+                    state.audio.map(|(v, _)| v.min(100) as u8),
+                ),
+            ] {
+                if let Some(v) = v {
+                    hist.push(v);
+                    if hist.len() > 32 {
+                        hist.remove(0);
+                    }
+                } else {
+                    hist.clear();
+                }
+            }
+            if self.state.link.id != state.link.id || state.link.dbm.is_none() {
+                self.bt_history.clear();
+            }
+            if let Some(dbm) = state.link.dbm {
+                self.bt_history.push(dbm);
+                if self.bt_history.len() > 32 {
+                    self.bt_history.remove(0);
+                }
+            }
             self.state = state;
+            if stale && self.page.is_some() {
+                self.scan(None);
+            }
             self.draw();
             if self.pending.is_none() {
                 set(
@@ -630,9 +814,25 @@ impl Tray {
                         });
                     }
                 }
-                parts.join("  ·  ")
+                if let Some(w) = s.full {
+                    parts.push(format!("Kapasitas {w:.1} Wh"));
+                }
+                if let Some(w) = s.watts {
+                    parts.push(format!("Daya {w:.1} W"));
+                }
+                parts
+                    .chunks(2)
+                    .map(|v| v.join("   ·   "))
+                    .collect::<Vec<_>>()
+                    .join("\n")
             },
-            "LAN terhubung".into(),
+            if s.lan {
+                "LAN terhubung"
+            } else {
+                "LAN tidak terhubung"
+            }
+            .into(),
+            "Kecerahan  ·  Ukuran teks  ·  Skala".into(),
         ];
         for (i, &w) in self.buttons.iter().enumerate() {
             let img = svg_image(&icon(i, s, ink));
@@ -648,6 +848,7 @@ impl Tray {
                     _ => true,
                 } as i32,
             );
+            gtk_widget_set_name(w, c(&format!("kx-tray-{i}")).as_ptr());
             gtk_widget_set_tooltip_text(
                 w,
                 c(&format!("{} · {}", NAMES[i], descriptions[i])).as_ptr(),
@@ -655,16 +856,82 @@ impl Tray {
         }
         let Some(i) = self.page else { return };
         set(self.heading, NAMES[i]);
-        set(self.detail, &descriptions[i]);
-        let show_graph = i == 3 && !self.history.is_empty();
-        gtk_widget_set_visible(self.graph, show_graph as i32);
-        if show_graph {
-            gtk_label_set_text(self.graph, c(&sparkline(&self.history, 36)).as_ptr());
+
+        let extra = s
+            .extra
+            .as_ref()
+            .filter(|e| e.0 == i)
+            .map(|e| e.1.as_str())
+            .unwrap_or(if matches!(i, 0 | 1 | 4 | 5) {
+                "Membaca perangkat…"
+            } else {
+                ""
+            });
+        let old = gtk_bin_get_child(self.badge);
+        if !old.is_null() {
+            gtk_widget_destroy(old)
+        }
+        let logo = svg_image(&icon(i, s, ink));
+        if !logo.is_null() {
+            gtk_container_add(self.badge, logo);
+            gtk_widget_show_all(self.badge);
+        }
+        self.facts(i, ink, extra, &descriptions[i]);
+        for (j, &w) in self.actions.iter().enumerate() {
+            if on_page(self.page, j) {
+                etch::attach(
+                    w,
+                    [
+                        "network", "sliders", "bt", "toggle", "toggle", "minus", "audio", "plus",
+                        "sliders", "leaf", "speed", "power", "toggle", "toggle", "sun", "sun",
+                        "text", "text", "scale", "scale",
+                    ][j],
+                    ink,
+                );
+            }
+        }
+
+        let val = match i {
+            0 => s.signal,
+            2 => s.audio.map(|(v, _)| v.min(100) as u8),
+            3 => s.bat.map(|v| v.0),
+            5 => extra.lines().find_map(|l| {
+                l.strip_prefix("Kecerahan: ")?
+                    .strip_suffix('%')?
+                    .parse::<u8>()
+                    .ok()
+            }),
+            _ => None,
+        };
+        gtk_widget_set_visible(self.meter, val.is_some() as i32);
+        if let Some(v) = val {
+            gtk_progress_bar_set_fraction(self.meter, v as f64 / 100.);
         }
         for (j, &w) in self.actions.iter().enumerate() {
-            let show = on_page(self.page, j);
+            let show = on_page(self.page, j)
+                && match j {
+                    3 => s.bt == Some(false),
+                    4 => s.bt == Some(true),
+                    _ => true,
+                };
             gtk_widget_set_visible(w, show as i32);
-            gtk_widget_set_visible(gtk_widget_get_parent(w), show as i32);
+            let parent = gtk_widget_get_parent(w);
+            gtk_widget_set_visible(
+                parent,
+                self.actions
+                    .iter()
+                    .enumerate()
+                    .any(|(idx, &a)| gtk_widget_get_parent(a) == parent && on_page(self.page, idx))
+                    as i32,
+            );
+            if (9..=11).contains(&j) && s.profile == OPS[j].1[2] {
+                class(w, "activeprofile");
+            } else {
+                gtk_style_context_remove_class(
+                    gtk_widget_get_style_context(w),
+                    c("activeprofile").as_ptr(),
+                );
+            }
             let available = match j {
                 9..=11 => {
                     s.profiles.contains(&format!("{}:", OPS[j].1[2])) && s.profile != OPS[j].1[2]
@@ -714,28 +981,40 @@ impl Tray {
         pack(root, panel);
         let top = gtk_box_new(0, 12);
         pack(panel, top);
+        let badge = gtk_event_box_new();
+        class(badge, "badge");
+        pack(top, badge);
+        let stack = gtk_box_new(1, 1);
+        gtk_box_pack_start(top, stack, 1, 1, 0);
         let heading = gtk_label_new(c("").as_ptr());
         class(heading, "heading");
         gtk_label_set_xalign(heading, 0.);
-        gtk_box_pack_start(top, heading, 1, 1, 0);
+        pack(stack, heading);
+        let number = gtk_label_new(c("").as_ptr());
+        class(number, "number");
+        pack(top, number);
         let x = gtk_button_new_with_label(c("×").as_ptr());
         pack(top, x);
         let detail = gtk_label_new(c("").as_ptr());
         gtk_label_set_xalign(detail, 0.);
-        pack(panel, detail);
-        let graph = gtk_label_new(c("").as_ptr());
-        class(graph, "graph");
-        gtk_label_set_xalign(graph, 0.);
-        gtk_widget_set_visible(graph, 0);
-        pack(panel, graph);
+        gtk_label_set_max_width_chars(detail, 25);
+        class(detail, "caption");
+        pack(stack, detail);
+        let meter = gtk_progress_bar_new();
+        pack(panel, meter);
+        let facts = gtk_event_box_new();
+        pack(panel, facts);
         let mut actions = vec![];
         let mut line = NIL;
         for (i, (name, _)) in OPS.iter().enumerate() {
-            if matches!(i, 0 | 2 | 5 | 9 | 12) {
-                line = gtk_box_new(0, 5);
+            if matches!(i, 0 | 2 | 5 | 9 | 12 | 14 | 16 | 18) {
+                line = gtk_box_new(0, 6);
+                gtk_box_set_homogeneous(line, 1);
                 pack(panel, line);
             }
             let b = gtk_button_new_with_label(c(name).as_ptr());
+            gtk_button_set_image_position(b, 2);
+            class(b, "actioncard");
             gtk_box_pack_start(line, b, 1, 1, 0);
             actions.push(b);
         }
@@ -752,7 +1031,13 @@ impl Tray {
             panel,
             heading,
             detail,
-            graph,
+            number,
+            facts,
+            badge,
+            meter,
+            bt_history: vec![],
+            wifi_history: vec![],
+            volume_history: vec![],
             msg,
             history: load_history(),
             buttons,
@@ -781,6 +1066,24 @@ impl Tray {
     }
 }
 #[test]
+fn all_device_routes() {
+    for (page, ops) in [
+        (0, vec![0, 1, 12, 13]),
+        (1, vec![2, 3, 4]),
+        (2, vec![5, 6, 7, 8]),
+        (3, vec![9, 10, 11]),
+        (4, vec![1]),
+        (5, vec![14, 15, 16, 17, 18, 19]),
+    ] {
+        assert_eq!(
+            (0..OPS.len())
+                .filter(|&op| on_page(Some(page), op))
+                .collect::<Vec<_>>(),
+            ops
+        );
+    }
+}
+#[test]
 fn guard_controls() {
     assert!(!allowed(None, 13, false, false));
     assert!(!allowed(Some(1), 13, false, true));
@@ -789,7 +1092,7 @@ fn guard_controls() {
     assert!(!allowed(Some(1), 4, false, false));
     assert!(allowed(Some(0), 13, false, true));
     assert!(allowed(Some(2), 6, false, false));
-    for i in 0..5 {
+    for i in 0..NAMES.len() {
         for j in 0..OPS.len() {
             assert!(!allowed(Some(i), j, true, true));
         }

@@ -58,6 +58,26 @@ unsafe extern "C" fn apply(_: P, p: P) {
 }
 unsafe fn control(row: P, name: &str, item: Setting, preview: bool) {
     let b = gtk_button_new_with_label(c(name).as_ptr());
+    if !item.command.is_empty() {
+        let mark = match name {
+            "Wi-Fi" => "network",
+            "LAN" => "lan",
+            "Bluetooth" => "bt",
+            "Layar" => "screen",
+            "Baterai & daya" => "cell",
+            "Kunci layar" => "lock",
+            "Volume & mikrofon" => "audio",
+            "Tampilan & sudut" => "sliders",
+            "Wallpaper & aksen" => "sun",
+            "Monitor btop" => "activity",
+            "Berkas" => "folder",
+            "Pintasan" | "Papan ketik layar" => "keyboard",
+            "Notifikasi" => "bell",
+            _ => "scale",
+        };
+        status::etch::attach(b, mark, "#edc68b");
+        class(b, "prefcard");
+    }
     let available =
         item.command.is_empty() || item.command[0] == "self" || exe(item.command[0]).is_some();
     gtk_widget_set_sensitive(b, (!preview && available) as i32);
@@ -118,15 +138,22 @@ pub unsafe fn setup(defaults: P, settings: P, preview: bool) {
             &[
                 ("Tampilan & sudut", &["self", "--appearance"]),
                 ("Wallpaper & aksen", &["self", "--settings"]),
-                ("Layar", &["wdisplays"]),
+                ("Layar", &["self", "--display"]),
             ],
         ),
         (
             "Koneksi",
             &[
-                ("Wi-Fi & LAN", &["self", "--wifi"]),
+                ("Wi-Fi", &["self", "--wifi"]),
+                ("LAN", &["self", "--lan"]),
                 ("Bluetooth", &["self", "--bluetooth"]),
+            ],
+        ),
+        (
+            "Energi & keamanan",
+            &[
                 ("Baterai & daya", &["self", "--battery"]),
+                ("Kunci layar", &["keryx-lock"]),
             ],
         ),
         (

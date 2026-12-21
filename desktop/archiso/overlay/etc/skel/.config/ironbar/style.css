@@ -1,7 +1,7 @@
 .background {background:transparent;}
 #bar {background:transparent;}
-#start {border-radius:18px; background:#181613; color:#f8ecda; border:1px solid #514b41; padding:2px 8px; font-family:"DejaVu Sans",sans-serif; font-size:13px;}
+#start {border-radius:18px; background:#1b1713; color:#f8ecda; border:1px solid #67533e; padding:2px 8px; font-family:"DejaVu Sans",sans-serif; font-size:13px;}
 #bar button {background:transparent; color:#f8ecda; border:0; box-shadow:none; border-radius:13px; margin:1px 2px; padding:3px 8px; min-height:22px;}
-#bar button:hover,#bar button:focus {background:#383d42; color:#ffe5ae;}
+#bar button:hover,#bar button:focus {background:#453729; color:#ffe5ae;}
 #end {background:transparent;border:none;padding:0;}
-.popup {background:#1e242c; color:#f8ecda; border:1px solid #514b41; border-radius:14px; padding:8px;}
+.popup {background:#1e242c; color:#f8ecda; border:1px solid #67533e; border-radius:14px; padding:8px;}

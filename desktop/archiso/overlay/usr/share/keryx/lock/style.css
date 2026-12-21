@@ -1,0 +1,10 @@
+window {background-color:#111214;background-image:linear-gradient(to bottom,rgba(13,13,16,0.28),rgba(9,10,14,0.80)),url("../wallpapers/akropolis.png");background-size:cover;background-position:center; color:#fff4df;font-family:"Noto Sans";}
+window #window-box {background:rgba(17,17,19,0.91);padding:34px 42px;border-radius:26px;border:1px solid rgba(237,198,139,0.50);}
+window #clock-label,window.focused:not(.hidden) #clock-label {font:bold 76px "DejaVu Sans Mono";color:#fff3df;letter-spacing:-3px;}
+window #date-label,window.focused:not(.hidden) #date-label {font:15px "DejaVu Sans Mono";color:#edc68b;margin-bottom:14px;}
+window #input-label {font:13px "Noto Sans";color:#e2d5c1;}
+window #input-field {background:#252527;color:#fff3df;border:1px solid #857358;box-shadow:none;min-height:39px;padding:0 12px;border-radius:12px;caret-color:#edc68b;}
+window #input-field:focus {border-color:#edc68b;}
+window #unlock-button {color:#171615;background:#edc68b;min-height:31px;border-radius:10px;border:0;box-shadow:none;text-shadow:none;font-weight:bold;padding:3px 20px;}
+window #error-label {color:#ffada2;}
+window #warning-label {color:#edc68b;}

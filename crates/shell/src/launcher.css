@@ -10,3 +10,10 @@ window.keryx.launcher {border-radius:20px;background:#191817;border:2px solid #d
 .launcher viewport,.launcher flowbox {background:transparent;}
 .launcher entry placeholder {color:#bea987;}
 .launcher flowboxchild {padding:2px;}
+window.keryx.launcher {background:#151618;border:1px solid #685744;border-radius:18px;}
+.launcher .eyebrow {font:bold 17px "Noto Sans";color:#f5e6d2;}
+.launcher entry {border-radius:11px;background:#282725;font:15px "Noto Sans";padding:10px 13px;}
+.launcher button.tile {border-radius:12px;background:#232425;border:1px solid #363532;padding:10px 4px;}
+.launcher button.tile:hover,.launcher button.tile:focus {background:#423526;border-color:#edc68b;}
+.launcher button.tile image {margin-bottom:4px;}
+.launcher .hint {color:#c3b7a1;}

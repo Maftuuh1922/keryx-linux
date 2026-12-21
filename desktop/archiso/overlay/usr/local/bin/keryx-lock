@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+[ "$#" = 0 ] || exit 2
+if [ -e /etc/keryx-live ] || [ -d /run/archiso/bootmnt ]; then
+    /usr/bin/notify-send 'Keryx Live' 'Kunci layar hanya tersedia setelah pemasangan dengan akun bersandi.' || :
+    exit 1
+fi
+[ "$(id -u)" != 0 ] || exit 1
+exec /usr/bin/gtklock --config /usr/share/keryx/lock/config.ini --style /usr/share/keryx/lock/style.css

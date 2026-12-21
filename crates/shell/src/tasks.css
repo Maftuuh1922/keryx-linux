@@ -25,3 +25,12 @@ window.keryx, .keryx viewport {background:#171819;color:#f7f2e8;font:14px "Noto 
 .keryx .meter {font:16px "DejaVu Sans Mono";}
 .keryx .info {font:14px "DejaVu Sans Mono";padding:16px;}
 .keryx .temple {font:12px "DejaVu Sans Mono";color:#c79962;margin:6px 0 0 18px;}
+.keryx .prefcard {background:#272729;min-height:31px;padding:5px 9px;border:1px solid #3e3b35;border-radius:10px;}
+.keryx .prefcard image {margin-right:7px;}
+.keryx .prefcard:hover,.keryx .prefcard:focus {background:#443727;border-color:#edc68b;}
+.keryx .rail {background:#131416;}
+.keryx .navitem.picked {background:#42372b;box-shadow:none;}
+.keryx .cpu,.keryx .ram {border-radius:12px;}
+.keryx .brand {color:#edc68b;letter-spacing:2px;}
+.keryx .count {color:#edc68b;}
+.keryx .title {color:#faf2e4;}

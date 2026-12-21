@@ -2,23 +2,23 @@
 decorations = "None"
 title = "Keryx · Terminal"
 dynamic_title = true
-padding = { x = 14, y = 12 }
+padding = { x = 18, y = 15 }
 opacity = 1.0
 [font]
 size = 11.5
 normal = { family = "DejaVu Sans Mono" }
 [colors.primary]
-background = "#10151d"
+background = "#151618"
 foreground = "#f1e9dc"
 [colors.cursor]
-text = "#10151d"
-cursor = "#f5cc81"
+text = "#151618"
+cursor = "#edc68b"
 [colors.normal]
-black = "#202733"
+black = "#28292a"
 red = "#ef9e91"
 green = "#99c8ab"
-yellow = "#f5cc81"
+yellow = "#edc68b"
 blue = "#a7c6e8"
 magenta = "#d6afcd"
-cyan = "#99d2d3"
+cyan = "#99d2c6"
 white = "#e0d9ce"

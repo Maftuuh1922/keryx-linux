@@ -6,6 +6,51 @@ import subprocess
 import sys
 
 
+WORDMARK = """██  ██  ██████  █████▄  ██  ██  ██  ██
+██ ██   ██      ██  ██  ▀█▄▄█▀   ████
+████    █████   █████▀    ██      ██
+██ ██   ██      ██ ██     ██     ████
+██  ██  ██████  ██  ██    ██    ██  ██"""
+
+
+def clean(value):
+    return ''.join(c for c in str(value) if c.isascii() and c.isprintable())
+
+
+def review(config):
+    # Do not access, store or stringify the User object or its password.
+    names = ', '.join(clean(u.username) for u in config.auth_config.users)
+    drives = ', '.join(clean(d.device_path) for d in config.disk_config.device_modifications)
+    fields = [('Akun', names), ('Kata sandi', '••••••••'), ('Nama komputer', clean(config.hostname)),
+              ('Zona waktu', clean(config.timezone)), ('Papan ketik', clean(config.locale_config.kb_layout) if config.locale_config else 'Default'),
+              ('Drive tujuan', drives or 'Belum dipilih')]
+    rows = ['  ' + key.ljust(17) + '│  ' + val for key,val in fields]
+    return 'TINJAU AKUN DAN SISTEM\n\n' + '\n'.join(rows) + '\n\nPeriksa partisi pada konfirmasi berikutnya. Belum ada drive yang diubah.'
+
+
+def finish(result, elapsed):
+    if result != 0 or elapsed is None or elapsed < 0:
+        return None
+    minutes, seconds = divmod(int(elapsed), 60)
+    return (f'Pemasangan selesai  /  {minutes} menit {seconds:02d} detik\n\n'
+            'Lepas media USB saat komputer mulai ulang.\n'
+            'Di VirtualBox, keluarkan ISO dari drive optik.')
+
+
+def screen(body, prompt):
+    import shutil
+    width, height = shutil.get_terminal_size()
+    logo = WORDMARK if width >= 46 and height >= 23 else 'K E R Y X'
+    if width >= 92 and height >= 29:
+        logo = '\n'.join(''.join(ch * 2 for ch in line) for line in logo.splitlines() for _ in range(2))
+    block = max(len(prompt), *(len(line) for line in (logo + '\n' + body).splitlines()))
+    indent = ' ' * max(0, (width - block)//2)
+    print('\033[2J\033[H\n\033[1;38;5;222m' + '\n'.join(indent + line for line in logo.splitlines()))
+    print('\033[0;38;5;144m' + indent + '░▒▓  K E R Y X   /   L I N U X  ▓▒░\033[0m\n')
+    print('\n'.join(indent + line for line in body.splitlines()))
+    return input('\n' + indent + '\033[1;36m' + prompt + '\033[0m ').strip()
+
+
 def command(*args: str) -> str:
     return subprocess.run(args, capture_output=True, check=True, text=True, timeout=10).stdout.strip()
 
@@ -51,6 +96,10 @@ def main() -> int:
     profile = ProfileConfiguration(selected_profile.KeryxProfile())
 
     class KeryxMenu(GlobalMenu):
+        def __init__(self, *args, **kwargs):
+            kwargs["title"] = "K E R Y X   /   Pemasangan terpandu"
+            super().__init__(*args, **kwargs)
+
         def _get_menu_options(self):
             held = {
                 "mirror_config", "pacman_config", "packages", "app_config",
@@ -88,10 +137,18 @@ def main() -> int:
     def show_keryx_menu(handler, mirrors) -> None:
         handler.config.profile_config = profile
         handler.config.network_config = NetworkConfiguration(NicType.NM)
-        handler.config.hostname = "keryx"
-        original_show_menu(handler, mirrors)
+        if handler.config.hostname == "archlinux":
+            handler.config.hostname = "keryx"
+        while True:
+            original_show_menu(handler, mirrors)
+            if screen(review(handler.config), 'Enter  Ubah pilihan     ·     L  Lanjut ke konfirmasi').lower() == 'l':
+                return
+
+    completed = None
 
     async def exit_after_install(_elapsed_time=None):
+        nonlocal completed
+        completed = _elapsed_time
         # Do not expose Archinstall's interactive root chroot shell through this launcher.
         return PostInstallationAction.EXIT
 
@@ -101,11 +158,13 @@ def main() -> int:
     # Fixed built-in interactive mode. No --silent, disk JSON, passwords or config URL.
     sys.argv = ["archinstall", "--script", "guided", "--skip-wifi-check", "--skip-version-check"]
     result = archinstall_main()
-    print("\nInstaller closed. Read the final result before rebooting or removing the USB.")
-    try:
-        input("Press Enter to close this window. ")
-    except (EOFError, KeyboardInterrupt):
-        pass
+    message = finish(result, completed)
+    if message is not None:
+        choice = screen(message, 'Enter  Kembali ke sesi live     ·     R  Mulai ulang')
+        if choice.lower() == 'r' and input('Ketik REBOOT untuk konfirmasi: ').strip() == 'REBOOT':
+            subprocess.run(['/usr/bin/systemctl', 'reboot'], check=True)
+    else:
+        input('Pemasangan belum terverifikasi. Tekan Enter untuk kembali. ')
     return result
 
 

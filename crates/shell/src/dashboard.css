@@ -26,3 +26,12 @@ window.keryx { background-color: @base; color: @ink; font-family: "Noto Sans", s
 .keryx .gallery button.selected, .keryx .gallery button:hover {border-color:@accent;}
 .keryx .gallery button.selected label {background:@accent;color:#21190f;}
 .keryx .group {background:@panel; border-radius:@radius; padding:14px;}
+.keryx .title {font-size:21px;}
+.keryx .quick button {min-width:82px;background:alpha(@accent,0.085);border:1px solid alpha(@accent,0.16);border-radius:@small;}
+.keryx .quick button:hover {background:alpha(@accent,0.20);}
+.keryx .quick button label {font-size:13px;}
+.keryx .quick button image {margin:3px 0 6px;}
+.keryx .time {font-size:52px;letter-spacing:-1px;}
+.keryx .nav button {border-radius:@small;}
+.keryx .nav button:disabled {background:@accent;}
+.keryx .scene {border-radius:@small;}

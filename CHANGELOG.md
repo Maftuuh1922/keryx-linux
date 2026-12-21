@@ -4,6 +4,15 @@ Semua perubahan penting Keryx Linux dicatat di berkas ini. Yang terbaru di atas.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/), dan
 penomoran mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 
+## [0.3.0-rc.3] — 2026-12-21
+
+Pratinjau desktop live x86-64, bukan rilis instalasi stabil.
+
+- Dynamic Notch ringkas saat idle; kartu notifikasi membuka dan menutup dengan animasi, kecuali dalam mode Hemat.
+- Pintasan resize, fullscreen, dan floating; panel perangkat dengan grafik berdasarkan data yang tersedia.
+- Startup wallpaper menunggu output Wayland; installer Keryx menampilkan ringkasan akun dan konfirmasi disk terpisah.
+- Integrasi portal screen sharing, GTKLock, dan auto-lock untuk sistem terpasang. Instalasi sampai reboot, screen sharing, dan autentikasi PAM masih perlu diverifikasi.
+
 ## [0.2.0] — 2026-12-20
 
 Rilis pertama (ditandai) dari lapisan desktop Rust Keryx. **Source release** —
