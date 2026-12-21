@@ -1,6 +1,6 @@
-<p align="center">
+<div align="center">
   <h1>Keryx Linux</h1>
-  <p><b>Desktop Arch yang ringan, tenang, dan mudah dipelajari.</b></p>
+  <p><b>Desktop Arch dengan niri, kontrol Rust, dan antarmuka Indonesia.</b></p>
   <p>
     <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-informational" alt="MIT"></a>
     <a href="https://github.com/Maftuuh1922/keryx-linux/releases/latest"><img src="https://img.shields.io/github/v/release/Maftuuh1922/keryx-linux?label=rilis" alt="Rilis"></a>
@@ -8,33 +8,40 @@
     <img src="https://img.shields.io/badge/Wayland-niri-2b2b2b" alt="niri">
     <img src="https://img.shields.io/badge/desktop-Rust%20%2B%20GTK3-b74c16" alt="Rust + GTK3">
   </p>
-</p>
+</div>
 
 **Keryx adalah distro independen berbasis Arch dengan lapisan desktop Rust-first.**
 Kernel dan paket inti tetap Arch Linux; niri menyusun jendela; kontrol desktop
 (status, notifikasi, pengaturan, monitor) ditulis dalam Rust dan terasa akrab
 bagi pengguna Linux maupun pendatang dari Windows.
 
+![Desktop Keryx dengan wallpaper Akropolis dan tiga kapsul panel](docs/screenshots/niri-desktop.jpg)
+
+**Pratinjau sesi niri terisolasi, bukan boot ISO.** Terminal membaca sistem host Omarchy. Angka RAM di bawah bukan ukuran konsumsi Keryx.
+
+![Terminal Alacritty dengan kuil ASCII dari keryx-fetch](docs/screenshots/niri-terminal.jpg)
+
+| Pengaturan · Super + I | Notifikasi lokal · Super + Shift + N |
+|:---:|:---:|
+| ![Ringkasan](docs/screenshots/niri-settings.jpg) | ![Pesan uji melalui D-Bus privat](docs/screenshots/niri-history.jpg) |
+
+**Pintasan:** `Super + Enter` terminal · `Super + Space` aplikasi · `Ctrl + Shift + Esc` pengelola tugas · `Super + B` btop.
+
 ## Fitur
 
 - **Bilah status & Pusat Kendali** — Wi-Fi, Bluetooth, volume, baterai (kesehatan,
-  Wh, riwayat ASCII), dan Ethernet dalam kapsul rapi; klik membuka kontrol yang benar.
+  Wh, riwayat ASCII), dan Ethernet dalam kapsul rapi; kontrol perangkat belum diuji di ISO.
 - **Dynamic Island** — notifikasi, media MPRIS, lirik sinkron, sampul bulat; gaya
-  visualnya menyebar ke seluruh jendela Keryx.
+  dapat diatur di pengaturan tampilan.
 - **Task Manager** — hibrida Windows × btop: 10 halaman, meter ASCII, CPU per-core,
   startup, layanan, aplikasi default, dan tabel proses dari `/proc`.
-- **App Drawer**, **Pusat Pengaturan** lengkap, dan **terminal dashboard** responsif.
+- **App Drawer**, **Pusat Pengaturan**, dan **terminal dashboard** responsif.
 - **Identitas sendiri** — wordmark KERYX, wallpaper Akropolis/Talaria/Nox, aksen
   mengikuti wallpaper, mode tampilan Solid sampai Liquid Glass.
 
-![Pusat Kendali Keryx](docs/screenshots/control-center-rust.png)
+## Bangun citra live di VM
 
-*Pusat Kendali Rust — pratinjau aplikasi, bukan hasil boot ISO.*
-
-## Bangun & pasang
-
-Berlisensi MIT — siapa pun dapat memakai dan memodifikasinya. **ISO siap-cetak
-belum diterbitkan**; bangun dari sumber (sangat disarankan di VM kosong):
+**v0.2.0 hanya berisi kode sumber.** ZIP GitHub bukan ISO. Gunakan VM Arch Linux x86-64 terpisah tanpa drive fisik atau folder host. Siapkan `base-devel`, `rust`, `gtk3`, `gtk-layer-shell`, `archiso` dan `git` di VM. Jalankan dari akar repositori sebagai pengguna biasa; hanya langkah terakhir memerlukan sudo di VM.
 
 ```sh
 cargo build --release --manifest-path crates/shell/Cargo.toml   # desktop saja

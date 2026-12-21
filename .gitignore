@@ -1,5 +1,12 @@
 /target/
 **/target/
+/out/
+*.vdi
+*.img
+*.vmdk
+*.tar.zst
+*.tar.gz
+*.zip
 **/__pycache__/
 **/*.log
 *.qcow2
