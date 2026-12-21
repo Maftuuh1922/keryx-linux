@@ -2,6 +2,7 @@
 import importlib.metadata
 import importlib.util
 from pathlib import Path
+import re
 import subprocess
 import sys
 
@@ -55,6 +56,15 @@ def command(*args: str) -> str:
     return subprocess.run(args, capture_output=True, check=True, text=True, timeout=10).stdout.strip()
 
 
+def verify_console_keymap(path: Path, layout: str) -> bool:
+    if not re.fullmatch(r"[A-Za-z0-9_+.-]+", layout) or path.is_symlink() or not path.is_file():
+        raise RuntimeError("Installer could not verify the target console keymap.")
+    keymaps = [line for line in path.read_text(encoding="utf-8").splitlines() if line.startswith("KEYMAP=")]
+    if keymaps != [f"KEYMAP={layout}"]:
+        raise RuntimeError("Target console keymap does not match the installer selection.")
+    return True
+
+
 def boot_device_paths() -> set[Path]:
     source = command("/usr/bin/findmnt", "--noheadings", "--raw", "--output", "SOURCE", "--mountpoint", "/run/archiso/bootmnt")
     path = Path(source.split("[", 1)[0]).resolve()
@@ -80,6 +90,7 @@ def main() -> int:
 
     from archinstall.lib.general.general_menu import PostInstallationAction
     from archinstall.lib.global_menu import GlobalMenu
+    from archinstall.lib.installer import Installer
     from archinstall.lib.menu.abstract_menu import SpecialMenuKey
     from archinstall.lib.models.bootloader import Bootloader
     from archinstall.lib.models.device import DiskLayoutType
@@ -94,6 +105,14 @@ def main() -> int:
     selected_profile = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(selected_profile)
     profile = ProfileConfiguration(selected_profile.KeryxProfile())
+
+    def confirm_offline_keymap(installation, layout: str) -> bool:
+        # Archinstall 4.5 already wrote vconsole.conf with set_vconsole().
+        # Verify that file instead of booting a temporary container for localectl.
+        target = selected_profile._target(installation)
+        return verify_console_keymap(selected_profile._beneath(target, "etc/vconsole.conf"), layout)
+
+    Installer.set_keyboard_language = confirm_offline_keymap
 
     class KeryxMenu(GlobalMenu):
         def __init__(self, *args, **kwargs):

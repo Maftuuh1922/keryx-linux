@@ -4,6 +4,10 @@ Semua perubahan penting Keryx Linux dicatat di berkas ini. Yang terbaru di atas.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/), dan
 penomoran mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 
+## [0.3.0-rc.4] — 2026-12-21
+
+- Verifikasi keymap konsol pada sistem target tanpa menjalankan `localectl` dalam kontainer sementara. RC3 berhenti di tahap tersebut sebelum bootloader dipasang; pengujian instalasi RC4 masih diperlukan.
+
 ## [0.3.0-rc.3] — 2026-12-21
 
 Pratinjau desktop live x86-64, bukan rilis instalasi stabil.
